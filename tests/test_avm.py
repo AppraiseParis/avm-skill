@@ -75,6 +75,10 @@ class TestAvis(unittest.TestCase):
     def test_vue_degagee_plus_chere(self):
         self.assertGreater(lancer({"vue": "degagee"})["valeur"], lancer({})["valeur"])
 
+    def test_loft_atypique_fourchette_large(self):
+        r, l = lancer({}), lancer({"type": "loft"})
+        self.assertGreater(l["fourchette"][1] - l["fourchette"][0], r["fourchette"][1] - r["fourchette"][0])
+
     def test_dpe_g_moins_cher(self):
         self.assertLess(lancer({"dpe": "G"})["valeur"], lancer({})["valeur"])
 

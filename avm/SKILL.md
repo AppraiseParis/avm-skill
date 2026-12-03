@@ -94,5 +94,5 @@ barème livré. Vérifiez-le avec `python -m immo_commun.bareme verifier ../bare
 depuis `scripts/`.
 
 ## Limites
-Logements seulement. DVF ne couvre ni l'Alsace-Moselle ni Mayotte. Le prix de présentation
+Logements seulement. Le script vérifie le type : studio, duplex, triplex, loft et souplex sont des appartements (loft et souplex marqués atypiques), pavillon et villa des maisons ; tout autre type est refusé avec le message « type non couvert par cette version ». DVF ne couvre ni l'Alsace-Moselle ni Mayotte. Le prix de présentation
 applique la marge de négociation moyenne du secteur : l'agent reste juge de la stratégie.
