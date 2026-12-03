@@ -27,6 +27,7 @@ from immo_commun import comparaison as C  # noqa: E402
 from immo_commun import dvf as D  # noqa: E402
 from immo_commun import marche as M  # noqa: E402
 from immo_commun import donnees as DP  # noqa: E402
+from immo_commun import types_bien as TB  # noqa: E402
 from immo_commun import selection as S  # noqa: E402
 from immo_commun.rapport import euros, nombre  # noqa: E402
 
@@ -54,6 +55,10 @@ def main(argv=None):
         if err:
             sys.exit("Barème personnel invalide :\n- " + "\n- ".join(err))
     bien = av["bien"]
+    try:
+        TB.normaliser(bien)
+    except TB.TypeNonCouvert as e:
+        sys.exit(f"Avis refusé : {e}. L'avis de valeur traite les appartements et les maisons.")
     date_valeur = av.get("date") or dt.date.today().isoformat()
     dv_fr = dt.date.fromisoformat(date_valeur).strftime("%d/%m/%Y")
 
