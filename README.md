@@ -1,6 +1,65 @@
-# AVM (skill)
+<p align="center"><img src="docs/banniere.png" alt="AVM : pour les agents et mandataires" width="100%"></p>
+
+# AVM
+
+AVM prépare l'avis de valeur d'un appartement ou d'une maison à partir des ventes DVF du quartier et d'un barème que l'agence règle elle-même.
 
 > Avant usage, lisez [l'avertissement](AVERTISSEMENT.md).
+
+## Pour qui
+
+Les agents immobiliers, les mandataires et les agences, pour estimer un bien avant le mandat. L'avis n'est pas une expertise, et il le dit.
+
+## Ce que vous pouvez en faire
+
+- Partir des notes de visite et des pièces dont vous disposez.
+- Retrouver les ventes comparables du secteur dans DVF, avec le motif de chaque choix.
+- Appliquer un barème de plus-values et moins-values : état, étage, ascenseur, vue, DPE, extérieurs, stationnement.
+- Obtenir une valeur, une fourchette et un prix de présentation qui tient compte de la marge de négociation du secteur.
+- Produire l'avis en PDF ou en Excel aux couleurs de l'agence, avec ses mentions légales, et l'envoyer au vendeur après relecture.
+
+## Installation
+
+Le dépôt est privé : il faut y avoir accès et que `git` sache s'identifier sur GitHub (`gh auth login` puis `gh auth setup-git`).
+
+**Claude Code, ce skill seul.** Dans une session :
+
+```
+/plugin marketplace add AppraiseParis/immo-skills
+/plugin install avm@immo-skills
+```
+
+**Claude Code, les trois skills d'un coup**, copiés dans `~/.claude/skills/` (macOS, Linux) :
+
+```bash
+gh api repos/AppraiseParis/immo-skills/contents/installer.sh -H "Accept: application/vnd.github.raw" | bash
+```
+
+Sous Windows, dans PowerShell :
+
+```powershell
+gh api repos/AppraiseParis/immo-skills/contents/installer.ps1 -H "Accept: application/vnd.github.raw" | Out-String | Invoke-Expression
+```
+
+Relancer la même commande met les skills à jour sans toucher à vos fichiers propres (barème, modèle, marque, sources).
+
+**Claude (application web ou de bureau) et ChatGPT.** Ces plateformes n'ont pas d'installation en une commande. Téléchargez `avm.zip` dans la dernière [release](https://github.com/AppraiseParis/avm-skill/releases) (ou produisez-le avec `bash outils/empaqueter.sh`), puis ajoutez-le dans Réglages, Capacités, Skills. ChatGPT lit le même format `SKILL.md` et importe le même `.zip`.
+
+## La famille de skills
+
+| Skill | Pour qui | Ce qu'il fait | Dépôt |
+|---|---|---|---|
+| Renta | particuliers investisseurs | rentabilité locative, impôt, revente, TRI | [AppraiseParis/renta-skill](https://github.com/AppraiseParis/renta-skill) |
+| AVM | agents et mandataires | avis de valeur d'un appartement ou d'une maison | [AppraiseParis/avm-skill](https://github.com/AppraiseParis/avm-skill) |
+| Expertisia | experts, notaires et fiscalistes | expertise en valeur vénale, onze types de biens | [AppraiseParis/expertisia-skill](https://github.com/AppraiseParis/expertisia-skill) |
+
+Les trois s'installent d'un coup depuis [AppraiseParis/immo-skills](https://github.com/AppraiseParis/immo-skills).
+
+## Auteur
+
+Anthony Aouate, expert immobilier, cabinet [Appraise Paris](https://www.appraiseparis.com). Pour le joindre, passez par le formulaire de contact du site.
+
+## En détail
 
 Avis de valeur d'un appartement ou d'une maison pour les agents immobiliers, les mandataires et les agences, à faire tourner dans Claude, ChatGPT ou en ligne de commande.
 
@@ -26,15 +85,7 @@ Si l'agence a déjà un modèle d'avis de valeur, donnez-en un exemplaire au ski
 
 Avec un connecteur de messagerie branché dans Claude, le skill prépare un brouillon et n'envoie qu'après votre accord. En ligne de commande, `immo_commun.envoi` passe par votre serveur SMTP (variables `IMMO_SMTP_*`) et n'envoie rien sans l'option `--confirmer`.
 
-## Installer le skill
-
-Le dossier `avm/` est le skill : un fichier `SKILL.md`, des scripts Python et des fichiers YAML. Il s'installe tel quel.
-
-Dans Claude (application web ou de bureau) : compressez le dossier `avm/` en `.zip` (ou lancez `bash outils/empaqueter.sh`, qui produit `dist/avm.zip`), puis ajoutez-le dans Réglages, Capacités, Skills.
-
-Dans Claude Code : copiez le dossier dans `~/.claude/skills/` (pour tous vos projets) ou dans `.claude/skills/` d'un projet.
-
-Dans ChatGPT : le format `SKILL.md` est le même, importez le même `.zip`.
+## Ligne de commande et données DVF
 
 Les ventes DVF ne sont jamais téléchargées. Le script interroge l'API de data.gouv.fr et ne demande que les ventes du secteur du bien, année par année. Quand l'environnement d'exécution n'a pas accès à internet (c'est le cas de ChatGPT), l'assistant passe par le serveur MCP public de data.gouv.fr (`https://mcp.data.gouv.fr/mcp`), à ajouter comme connecteur. La marche à suivre est dans `avm/references/dvf.md`.
 
