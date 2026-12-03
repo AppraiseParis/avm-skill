@@ -43,7 +43,23 @@ bien. **Sans accès réseau** (ChatGPT) : récupérez les ventes avec le MCP pub
 enregistrez les réponses dans des fichiers et ajoutez `"dvf_fichiers": [...]` ainsi que `lat`,
 `lon`, `code_commune` dans `bien`. La marche à suivre est dans `references/dvf.md`.
 
-### 4. Présenter et ajuster
+### 4. Choisir les comparables
+Le script retient les 8 à 12 ventes les plus semblables, avec un score et la raison du choix
+(`sortie/comparables.json`, et l'affichage de `immo_commun.selection.presenter`). Montrez-les à
+l'agent. Vous pouvez proposer d'écarter une vente pour un motif factuel (doublon, lot atypique) ;
+jamais pour rapprocher la valeur d'un prix souhaité. L'agent décide :
+`"comparables_choix": {"exclure": {"<id_mutation>": "motif"}, "inclure": [...]}`, puis relancez.
+
+### 5. Étude de marché
+Si vous avez une recherche web, rédigez une note sur la commune ou le quartier du bien (note courte pour le vendeur : tendance des prix du secteur, délais de vente, niveau de négociation, sur un ton d'agence).
+Chaque chiffre porte un renvoi `[n]` à une source nommée et datée, avec son URL. Pas de chiffre
+sans source, aucune estimation de la valeur ou du loyer du bien. Écrivez le résultat dans
+`marche.json`, à côté du dossier : `{"texte": "… [1] …", "sources": [{"titre": "…", "url": "https://…", "date": "AAAA-MM"}]}`,
+puis relancez le script : la rubrique « Le marché local » apparaît au rapport. Une
+note irrecevable est refusée avec la raison. Sans recherche web, passez cette étape ; en ligne de
+commande, `python -m immo_commun.marche --skill avm --commune "…"` le fait si une clé est configurée.
+
+### 6. Présenter et ajuster
 Rendez compte en trois lignes : valeur et fourchette, prix de présentation, nombre de ventes.
 L'agent peut corriger un coefficient dans sa plage : `"ajustements": {"vue": 1.08}` dans le
 bien, ou au-delà avec une justification. Relancez le script après chaque changement.
@@ -51,13 +67,13 @@ bien, ou au-delà avec une justification. Relancez le script après chaque chang
 Rédigez ensuite `commentaire` (trois à cinq phrases, ton de l'agence, sans superlatif creux),
 faites-le valider, relancez.
 
-### 5. Mettre aux couleurs de l'agence
+### 7. Mettre aux couleurs de l'agence
 Si l'agent fournit un de ses avis de valeur, suivez `references/reproduire-un-modele.md`
 pour écrire `modeles/mon-modele.yaml` et `modeles/ma-marque.yaml`. Sinon, remplissez au moins
 `ma-marque.yaml` (nom, coordonnées, carte T, logo, couleurs, signataire) à partir de
 `modeles/marque-exemple.yaml`.
 
-### 6. Exporter, télécharger ou envoyer
+### 8. Exporter, télécharger ou envoyer
 ```bash
 cd scripts
 python -m immo_commun.rapport ../sortie/rapport.json --modele ../modeles/modele-defaut.yaml \

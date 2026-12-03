@@ -622,6 +622,34 @@ parametres:
       DVF est un prix signé, l'annonce un prix demandé.
     source: 'T1 2026 : baromètre LPI-IAD 5,4 %, réseau Laforêt 5,1 %, observatoire Interkab 5,3 % ; Paris 3,2-3,8
       %, marchés détendus 8 % et plus'
+
+# Choix des comparables (module immo_commun/selection.py). Toute clé absente reprend la valeur
+# par défaut du module, qui porte aussi sa justification. Le score de similarité est la moyenne
+# pondérée de la proximité, de la récence, de l'écart de surface, de l'écart de pièces et de
+# l'étage quand il est connu ; les N meilleurs scores font la médiane de la comparaison.
+selection:
+  nombre:
+    valeur: {min: 8, max: 12}
+    plage: [3, 30]
+    justification: "Huit à douze ventes semblables suffisent à un avis de valeur et restent lisibles pour le vendeur."
+    source: Charte de l'expertise (6ᵉ éd.), méthode par comparaison ; usage des experts
+  surface_tolerance:
+    valeur: {ville: 0.15, rural: 0.30}
+    plage: [0.05, 0.6]
+    justification: "Le prix au m² varie avec la taille ; ± 15 % en ville, ± 30 % en zone peu dense."
+    source: Filtre des comparables Expertisia, seuils validés
+  anciennete_mois:
+    valeur: {ville: 24, rural: 36}
+    plage: [6, 72]
+    justification: "Une vente ancienne reflète un autre marché, même indexée."
+    source: Filtre des comparables Expertisia, seuils validés
+  poids:
+    valeur: {distance: 0.35, anciennete: 0.25, surface: 0.25, pieces: 0.10, etage: 0.05}
+    plage: [0, 1]
+    justification: "La localisation pèse le plus, puis la date et la taille ; pièces et étage affinent. Un critère
+      inconnu sort du calcul et les autres poids sont renormalisés."
+    source: Usage des experts
+
 annexes:
   balcon:
     libelle: Balcon

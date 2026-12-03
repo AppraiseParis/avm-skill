@@ -11,17 +11,22 @@ sys.path.insert(0, ICI)
 from fixtures import LAT, LON, fabriquer  # noqa: E402
 
 
-def lancer(bien):
+def lancer(bien, marche=None, choix=None, rapport=False):
     tmp = tempfile.mkdtemp()
+    if marche is not None:
+        with open(os.path.join(tmp, "marche.json"), "w", encoding="utf-8") as f:
+            json.dump(marche, f)
     av = {"date": "2026-01-15", "dvf_csv": [fabriquer(os.path.join(tmp, "dvf.csv"))],
           "bien": {"adresse": "1 rue de Test, 75011 Paris", "type": "appartement", "surface": 62, "pieces": 3,
                    "etage": 2, "ascenseur": True, "etat": "bon", "dpe": "D", "lat": LAT, "lon": LON,
                    "code_commune": "75111", **bien}}
+    if choix:
+        av["comparables_choix"] = choix
     p = os.path.join(tmp, "avis.json")
     with open(p, "w", encoding="utf-8") as f:
         json.dump(av, f)
     s = os.path.join(tmp, "s")
-    r = subprocess.run([sys.executable, os.path.join(SKILL, "scripts", "avis.py"), p, "--sortie", s], capture_output=True, text=True)
+    r = subprocess.run([sys.executable, os.path.join(SKILL, "scripts", "avis.py"), p, "--sortie", s, "--hors-ligne"], capture_output=True, text=True)
     assert r.returncode == 0, r.stderr
     with open(os.path.join(s, "resultat.json"), encoding="utf-8") as f:
         res = json.load(f)
@@ -30,7 +35,33 @@ def lancer(bien):
     with open(os.path.join(s, "rapport.json"), encoding="utf-8") as f:
         rap = json.load(f)
     R.pdf(rap, {}, {"nom": "Agence Test", "mentions_legales": "Carte T test"}, os.path.join(s, "avis.pdf"))
+    if rapport:
+        with open(os.path.join(s, "comparables.json"), encoding="utf-8") as f:
+            res["_comparables"] = json.load(f)
+        res["_rapport"] = rap
     return res
+
+
+NOTE = {"texte": "Les délais de vente approchent 80 jours [1].",
+        "sources": [{"titre": "Baromètre", "url": "https://exemple.org/b", "date": "2026-09"}]}
+
+
+class TestSelectionEtMarche(unittest.TestCase):
+    def test_huit_a_douze_comparables_scores(self):
+        r = lancer({}, rapport=True)
+        n = len(r["_comparables"]["retenues"])
+        self.assertTrue(8 <= n <= 12, n)
+        self.assertIn("Score", r["_rapport"]["sections"]["marche"]["blocs"][-1]["colonnes"])
+
+    def test_exclusion_par_l_agent(self):
+        ex = lancer({}, rapport=True)["_comparables"]["retenues"][0]["id_mutation"]
+        r = lancer({}, choix={"exclure": [ex]}, rapport=True)
+        self.assertNotIn(ex, [v["id_mutation"] for v in r["_comparables"]["retenues"]])
+
+    def test_etude_de_marche(self):
+        self.assertNotIn("marche_local", lancer({}, rapport=True)["_rapport"]["sections"])
+        r = lancer({}, NOTE, rapport=True)
+        self.assertEqual(r["_rapport"]["sections"]["marche_local"]["titre"], "Le marché local")
 
 
 class TestAvis(unittest.TestCase):

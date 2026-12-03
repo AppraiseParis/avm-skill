@@ -25,6 +25,8 @@ import yaml  # noqa: E402
 from immo_commun import bareme as B  # noqa: E402
 from immo_commun import comparaison as C  # noqa: E402
 from immo_commun import dvf as D  # noqa: E402
+from immo_commun import marche as M  # noqa: E402
+from immo_commun import selection as S  # noqa: E402
 from immo_commun.rapport import euros, nombre  # noqa: E402
 
 MENTION = ("Le présent avis de valeur est établi par un professionnel de la transaction à partir des "
@@ -37,6 +39,7 @@ def main(argv=None):
     ap.add_argument("avis")
     ap.add_argument("--sortie", default="sortie")
     ap.add_argument("--bareme", default=os.path.join(RACINE, "bareme", "bareme.yaml"))
+    ap.add_argument("--hors-ligne", action="store_true", help="sans carte (aucun appel réseau hors DVF)")
     a = ap.parse_args(argv)
     os.makedirs(a.sortie, exist_ok=True)
     with open(a.avis, encoding="utf-8") as f:
@@ -60,21 +63,15 @@ def main(argv=None):
             sys.exit("Adresse introuvable : précisez-la ou donnez lat/lon/code_commune.")
         bien.update(lat=g["lat"], lon=g["lon"], code_commune=g["code_commune"], adresse_normalisee=g["label"])
     cf = av.get("comparables_fichier") or os.path.join(a.sortie, "comparables.json")
-    if os.path.exists(cf):
-        with open(cf, encoding="utf-8") as f:
-            comps = json.load(f)
-    else:
-        an = int(date_valeur[:4])
-        crit = dict(surface=bien["surface"], pieces=bien.get("pieces"), date_valeur=date_valeur)
-        fichiers = av.get("dvf_fichiers") or av.get("dvf_csv")
-        if fichiers:  # lignes déjà obtenues (MCP data.gouv.fr) : pas d'appel réseau
-            comps = D.comparables(D.lire(fichiers), bien.get("type", "appartement"), bien["lat"], bien["lon"],
-                                  av.get("rayon", 500), **crit)
-        else:  # API tabulaire data.gouv.fr, carré autour du bien
-            comps = D.rechercher(bien.get("type", "appartement"), bien["lat"], bien["lon"],
-                                 range(an - 3, an + 1), av.get("rayon", 500), **crit)
-        with open(cf, "w", encoding="utf-8") as f:
-            json.dump(comps, f, ensure_ascii=False, indent=1)
+    # Choix des comparables : filtres + score de similarité (barème `selection`), puis le choix de
+    # l'agent (`comparables_choix` : inclure / exclure par identifiant de mutation).
+    choix = av.get("comparables_choix") or {}
+    an = int(date_valeur[:4])
+    try:
+        comps = D.obtenir(bien, date_valeur, cf, av.get("dvf_fichiers") or av.get("dvf_csv"), av.get("rayon", 500),
+                          range(an - 3, an + 1), S.config(b, choix.get("nombre")), choix)
+    except S.ChoixRefuse as e:
+        sys.exit(f"Choix des comparables refusé : {e}")
 
     res = C.evaluer(bien, comps, b, date_valeur)
     P = b["parametres"]
@@ -105,6 +102,15 @@ def main(argv=None):
     if res["forfaits"]:
         desc.append(["Annexes", ", ".join(x["libelle"] for x in res["forfaits"])])
     st = res["stats"]
+    carte_c = None
+    if not getattr(a, "hors_ligne", False):
+        try:
+            from immo_commun import cartes as K
+            pts = [(c.get("lat"), c.get("lon"), i) for i, c in enumerate(res["comparables"][:15], 1)]
+            carte_c = K.carte((bien["lat"], bien["lon"]), os.path.join(a.sortie, "carte-comparables.png"), pts,
+                              legende="ventes numérotées comme dans le tableau")["chemin"]
+        except Exception as e:
+            print(f"[cartes] non produite ({e})", file=sys.stderr)
     secs = {
         "synthese": {"titre": "En résumé", "blocs": [{"type": "cles", "paires": [
             ["Valeur estimée", euros(valeur)], ["Fourchette", f"{euros(bas)} à {euros(haut)}"],
@@ -116,16 +122,25 @@ def main(argv=None):
                    ([{"type": "texte", "texte": "<b>Points forts</b>"}, {"type": "liste", "elements": av["points_forts"]}] if av.get("points_forts") else [])
                    + ([{"type": "texte", "texte": "<b>Points d'attention</b>"}, {"type": "liste", "elements": av["points_attention"]}] if av.get("points_attention") else [])},
         "marche": {"titre": "Ventes récentes comparables", "blocs": [
-            {"type": "texte", "texte": f"{st['n']} ventes de logements comparables dans un rayon de {res['rayon_m']} m, "
-                                       f"médiane {nombre(st['mediane'])} €/m² ramenée au {dv_fr} "
-                                       f"(la moitié des ventes entre {nombre(st['q1'])} et {nombre(st['q3'])} €/m²)."},
-            C.tableau_comparables(res["comparables"], 10)]},
+            {"type": "texte", "texte": f"Les {st['n']} ventes les plus semblables au bien, choisies parmi "
+                                       f"{(res.get('marche') or {}).get('n', st['n'])} ventes du même type dans un rayon de {res['rayon_m']} m "
+                                       f"(proximité, date, surface, pièces) : médiane {nombre(st['mediane'])} €/m² ramenée au {dv_fr} "
+                                       f"(la moitié des ventes entre {nombre(st['q1'])} et {nombre(st['q3'])} €/m²)."}]
+            + ([{"type": "image", "chemin": carte_c, "hauteur_max_mm": 95,
+                 "legende": "Ventes retenues, numérotées comme dans le tableau. Repère rouge : le bien. Fond : Plan IGN."}] if carte_c else [])
+            + [C.tableau_selection(res["comparables"], 15)]},
         "ajustements": {"titre": "Ce qui distingue le bien", "blocs": [C.tableau_bareme(res["lignes_bareme"])]},
         "commentaire": {"titre": "L'avis de l'agent", "blocs": [{"type": "texte", "texte": t} for t in
                                                               ([av["commentaire"]] if isinstance(av.get("commentaire"), str) else av.get("commentaire", []))]},
         "mentions": {"titre": "Mentions", "blocs": [{"type": "texte", "texte": MENTION},
                                                     {"type": "texte", "texte": "Valeur exprimée net vendeur, hors honoraires de négociation et frais d'acquisition."}]},
     }
+    try:  # étude de marché sourcée (marche.json), rubrique omise sans fichier
+        note = M.charger(M.chemin(a.avis, a.sortie, av.get("marche")))
+    except ValueError as e:
+        sys.exit(f"Étude de marché refusée : {e}")
+    if note:
+        secs["marche_local"] = M.rubrique(note, "avm")
     client = av.get("client", {})
     rapport = {"titre": av.get("titre") or "Avis de valeur", "sous_titre": adr + (f" — pour {client['nom']}" if client.get("nom") else ""),
                "reference": av.get("reference"), "date": dv_fr,
