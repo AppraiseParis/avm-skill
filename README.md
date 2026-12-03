@@ -112,7 +112,7 @@ Chaque donnée porte sa source, son adresse web, son millésime et sa date de co
 
 Sans réseau, `--hors-ligne` les retire. Pour figer un avis, recopiez `sortie/donnees_publiques.json` sous la clé `donnees_publiques` de l'avis.
 
-Ne sont pas repris : la qualité de l'air (le service régional demande des identifiants), les indices des Notaires (publiés en PDF, sans interface de données), les loyers de référence de l'encadrement (le rapport renvoie à la préfecture ou à la commune), la délinquance (écartée volontairement) et les annonces immobilières.
+Ne sont pas repris : la qualité de l'air (le service régional demande des identifiants), les indices des Notaires (publiés en PDF, sans interface de données), les loyers de référence de l'encadrement hors Paris (publiés par chaque territoire sans interface commune : le rapport dit que la commune est encadrée et renvoie au simulateur officiel), la délinquance (écartée volontairement) et les annonces immobilières.
 
 ## Modèle d'IA testé et politique d'usage
 
