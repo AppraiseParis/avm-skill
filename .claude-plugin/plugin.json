@@ -1,0 +1,15 @@
+{
+  "name": "avm",
+  "version": "1.0.0",
+  "description": "Avis de valeur d'un appartement ou d'une maison en France, pour agents immobiliers, mandataires et agences.",
+  "author": {
+    "name": "Anthony Aouate",
+    "url": "https://www.appraiseparis.com"
+  },
+  "homepage": "https://github.com/AppraiseParis/avm-skill",
+  "repository": "https://github.com/AppraiseParis/avm-skill",
+  "license": "AGPL-3.0-only",
+  "skills": [
+    "./avm"
+  ]
+}
