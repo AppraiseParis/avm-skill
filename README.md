@@ -101,6 +101,7 @@ Le script interroge aussi, autour du bien, des sources publiques en accès libre
 |---|---|---|
 | Taux global de taxe foncière | DGFiP, fiscalité locale (data.gouv.fr) | pour information |
 | DPE publié à l'adresse | base des DPE de l'ADEME | prérempli si l'avis n'en donne pas et qu'un seul DPE correspond à la surface |
+| Encadrement du niveau des loyers | loyers de référence de la Ville de Paris (opendata.paris.fr) ; ailleurs, référentiel national des loyers de référence (data.gouv.fr, ODbL) | contexte |
 | Retrait-gonflement des argiles | BRGM | contexte |
 | Bruit des routes et voies ferrées (Lden) | cartes de bruit stratégiques de l'État | contexte |
 | Antennes de téléphonie à moins de 500 m | ANFR | contexte |
@@ -112,7 +113,9 @@ Chaque donnée porte sa source, son adresse web, son millésime et sa date de co
 
 Sans réseau, `--hors-ligne` les retire. Pour figer un avis, recopiez `sortie/donnees_publiques.json` sous la clé `donnees_publiques` de l'avis.
 
-Ne sont pas repris : la qualité de l'air (le service régional demande des identifiants), les indices des Notaires (publiés en PDF, sans interface de données), les loyers de référence de l'encadrement hors Paris (publiés par chaque territoire sans interface commune : le rapport dit que la commune est encadrée et renvoie au simulateur officiel), la délinquance (écartée volontairement) et les annonces immobilières.
+L'encadrement couvre les neuf territoires concernés : Paris ; Lyon et Villeurbanne ; Lille, Hellemmes et Lomme ; Bordeaux ; Montpellier ; Plaine Commune ; Est Ensemble ; Grenoble-Alpes Métropole ; Pays basque. À Grenoble même, la carte des deux secteurs n'est pas publiée : le rapport donne le plafond le plus élevé et le signale.
+
+Ne sont pas repris : la qualité de l'air (le service régional demande des identifiants), les indices des Notaires (publiés en PDF, sans interface de données), la délinquance (écartée volontairement) et les annonces immobilières.
 
 ## Modèle d'IA testé et politique d'usage
 
