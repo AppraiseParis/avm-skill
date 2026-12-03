@@ -38,9 +38,10 @@ pip install -r requirements.txt
 python scripts/avis.py avis.json --sortie sortie/
 ```
 
-**Sans accès réseau** (ChatGPT) : demandez à l'utilisateur les fichiers de sa commune sur
-`https://files.data.gouv.fr/geo-dvf/latest/csv/<année>/communes/<dép>/<code INSEE>.csv` et
-ajoutez `"dvf_csv": [...]` et `lat`, `lon`, `code_commune` dans `bien`.
+Les ventes DVF ne sont pas téléchargées : le script interroge l'API de data.gouv.fr autour du
+bien. **Sans accès réseau** (ChatGPT) : récupérez les ventes avec le MCP public de data.gouv.fr,
+enregistrez les réponses dans des fichiers et ajoutez `"dvf_fichiers": [...]` ainsi que `lat`,
+`lon`, `code_commune` dans `bien`. La marche à suivre est dans `references/dvf.md`.
 
 ### 4. Présenter et ajuster
 Rendez compte en trois lignes : valeur et fourchette, prix de présentation, nombre de ventes.
