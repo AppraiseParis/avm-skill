@@ -1,0 +1,9 @@
+__pycache__/
+*.pyc
+sortie/
+dist/
+# propres à un cabinet ou une agence : à garder hors du dépôt public
+avm/bareme/mon-bareme.yaml
+avm/modeles/mon-modele.yaml
+avm/modeles/ma-marque.yaml
+avm/pieces/

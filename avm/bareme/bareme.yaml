@@ -1,0 +1,681 @@
+# Barème de l'avis de valeur (AVM) — plus-values et moins-values.
+# Chaque option : coef par défaut, plage d'ajustement, justification, source.
+# Personnalisation : bareme/mon-bareme.yaml (fusionné par-dessus) ; vérification :
+#   cd scripts && python -m immo_commun.bareme verifier ../bareme/bareme.yaml
+
+meta:
+  nom: Barème AVM
+  version: '2026.12'
+  date: '2026-12-03'
+  principe: Version allégée du barème Expertisia, pour l'avis de valeur d'un agent ou d'un mandataire. Chaque coefficient
+    porte sa plage, sa justification et sa source ; ajustez dans la plage, justifiez ce qui en sort.
+criteres:
+  etat:
+    libelle: État intérieur
+    question: Quel est l'état intérieur du logement ?
+    defaut: bon
+    options:
+      neuf:
+        libelle: Neuf ou entièrement refait
+        coef: 1.15
+        plage:
+        - 1.08
+        - 1.2
+        justification: Aucun travaux à prévoir avant longtemps ; l'acheteur paie la prestation finie.
+        source: Barème d'experts, Charte de l'expertise (6ᵉ éd.) — principe d'ajustement des comparables
+      tresbon:
+        libelle: Très bon état
+        coef: 1.05
+        plage:
+        - 1.02
+        - 1.1
+        justification: Rafraîchissement récent, rien à reprendre.
+        source: Barème d'experts
+      bon:
+        libelle: Bon état (référence)
+        coef: 1.0
+        plage:
+        - 1.0
+        - 1.0
+        justification: État courant des ventes de référence.
+        source: Référence
+      moyen:
+        libelle: État moyen
+        coef: 0.9
+        plage:
+        - 0.85
+        - 0.95
+        justification: Rafraîchissement à prévoir (peintures, sols, cuisine datée).
+        source: Barème d'experts
+      renover:
+        libelle: À rénover
+        coef: 0.8
+        plage:
+        - 0.72
+        - 0.88
+        justification: Rénovation complète du second œuvre à prévoir.
+        source: Barème d'experts
+      lourd:
+        libelle: Rénovation lourde
+        coef: 0.65
+        plage:
+        - 0.5
+        - 0.75
+        justification: Reprise de structure, réseaux et second œuvre. Préférez déduire des devis quand ils existent.
+        source: Barème d'experts
+  etage:
+    libelle: Étage (immeuble avec ascenseur)
+    question: À quel étage, sur combien, et y a-t-il un ascenseur ?
+    defaut: 2e
+    options:
+      rdc:
+        libelle: Rez-de-chaussée
+        coef: 0.9
+        plage:
+        - 0.8
+        - 0.97
+        justification: Vis-à-vis, sécurité, luminosité moindre, bruit de rue ou de cour.
+        source: Barème FNAIM et pratique des experts parisiens
+      1er:
+        libelle: 1er étage
+        coef: 0.98
+        plage:
+        - 0.95
+        - 1.0
+        justification: Légèrement moins lumineux que les étages moyens.
+        source: Barème FNAIM et pratique des experts parisiens
+      2e:
+        libelle: 2e étage (référence)
+        coef: 1.0
+        plage:
+        - 1.0
+        - 1.0
+        justification: Étage de référence.
+        source: Référence
+      3e:
+        libelle: 3e étage
+        coef: 1.03
+        plage:
+        - 1.0
+        - 1.06
+        justification: Gain de lumière et de calme.
+        source: Barème FNAIM et pratique des experts parisiens
+      4e:
+        libelle: 4e étage
+        coef: 1.05
+        plage:
+        - 1.02
+        - 1.08
+        justification: Gain de lumière, vue plus dégagée.
+        source: Barème FNAIM et pratique des experts parisiens
+      5e_et_plus:
+        libelle: 5e étage et plus
+        coef: 1.07
+        plage:
+        - 1.03
+        - 1.12
+        justification: Étage élevé, lumière et vue.
+        source: Barème FNAIM et pratique des experts parisiens
+      dernier:
+        libelle: Dernier étage
+        coef: 1.1
+        plage:
+        - 1.03
+        - 1.15
+        justification: Pas de voisin au-dessus, lumière maximale. À tempérer sous les toits (chaleur, isolation).
+        source: Barème FNAIM et pratique des experts parisiens
+  sans_ascenseur:
+    libelle: Absence d'ascenseur
+    question: L'immeuble a-t-il un ascenseur ?
+    defaut: non_concerne
+    options:
+      non_concerne:
+        libelle: Ascenseur
+        ou étage bas: null
+        coef: 1.0
+        plage:
+        - 1.0
+        - 1.0
+        justification: Sans effet sous le 3e étage ou avec ascenseur.
+        source: Référence
+      3e:
+        libelle: 3e sans ascenseur
+        coef: 0.971
+        plage:
+        - 0.94
+        - 1.0
+        justification: 'Ramène le 3e étage au niveau du 2e : le gain de lumière est compensé par l''escalier.'
+        source: Barème FNAIM (grille sans ascenseur)
+      4e:
+        libelle: 4e sans ascenseur
+        coef: 0.924
+        plage:
+        - 0.88
+        - 0.97
+        justification: Escalier pénalisant pour une partie des acheteurs.
+        source: Barème FNAIM (grille sans ascenseur)
+      5e_et_plus:
+        libelle: 5e et plus sans ascenseur
+        coef: 0.879
+        plage:
+        - 0.82
+        - 0.94
+        justification: Escalier très pénalisant ; clientèle restreinte.
+        source: Barème FNAIM (grille sans ascenseur)
+      dernier:
+        libelle: Dernier étage sans ascenseur
+        coef: 0.955
+        plage:
+        - 0.88
+        - 1.0
+        justification: La lumière du dernier étage compense en partie l'escalier.
+        source: Barème FNAIM (grille sans ascenseur)
+      familial_3e:
+        libelle: Familial (3 p. et +)
+        3e sans ascenseur: null
+        coef: 0.85
+        plage:
+        - 0.8
+        - 0.9
+        justification: 'Sensible dès le 3e pour un appartement familial : 15 à 25 % selon l''étage.'
+        source: Doctrine des ouvrages d'expertise, appartements, 1.2.6
+      familial_4e:
+        libelle: Familial (3 p. et +)
+        4e sans ascenseur: null
+        coef: 0.8
+        plage:
+        - 0.75
+        - 0.85
+        justification: 'Appartement familial sans ascenseur : abattement de 15 à 25 %.'
+        source: Doctrine des ouvrages d'expertise, appartements, 1.2.6
+      familial_5e_et_plus:
+        libelle: Familial (3 p. et +)
+        5e et + sans ascenseur: null
+        coef: 0.75
+        plage:
+        - 0.7
+        - 0.82
+        justification: 'Appartement familial sans ascenseur, étage élevé : haut de la fourchette.'
+        source: Doctrine des ouvrages d'expertise, appartements, 1.2.6
+  vue:
+    libelle: Vue
+    question: Comment qualifier la vue ?
+    defaut: standard
+    options:
+      standard:
+        libelle: Standard (référence)
+        coef: 1.0
+        plage:
+        - 1.0
+        - 1.0
+        justification: Vue courante du secteur.
+        source: Référence
+      degagee:
+        libelle: Dégagée
+        coef: 1.05
+        plage:
+        - 1.02
+        - 1.1
+        justification: Vue lointaine sans obstacle proche.
+        source: Barème d'experts
+      exceptionnelle:
+        libelle: Exceptionnelle
+        coef: 1.15
+        plage:
+        - 1.08
+        - 1.3
+        justification: 'Monument, Seine, parc, mer : rare et recherché.'
+        source: Barème d'experts
+  dpe:
+    libelle: Performance énergétique (appartement)
+    question: Quelle est l'étiquette DPE ?
+    defaut: D
+    options:
+      A:
+        libelle: A
+        coef: 1.16
+        plage:
+        - 1.05
+        - 1.22
+        justification: 'Valeur verte : écart de prix mesuré par rapport à la classe D, toutes choses égales par
+          ailleurs.'
+        source: Notaires de France, La valeur verte des logements, transactions 2024 (déc. 2025)
+      B:
+        libelle: B
+        coef: 1.12
+        plage:
+        - 1.04
+        - 1.18
+        justification: Valeur verte par rapport à la classe D.
+        source: Notaires de France, valeur verte 2024
+      C:
+        libelle: C
+        coef: 1.06
+        plage:
+        - 1.02
+        - 1.1
+        justification: Valeur verte par rapport à la classe D.
+        source: Notaires de France, valeur verte 2024
+      D:
+        libelle: D (référence)
+        coef: 1.0
+        plage:
+        - 1.0
+        - 1.0
+        justification: 'Classe de référence : la majorité des ventes comparables s''y situe.'
+        source: Notaires de France, valeur verte 2024
+      E:
+        libelle: E
+        coef: 0.96
+        plage:
+        - 0.9
+        - 1.0
+        justification: Décote verte par rapport à la classe D.
+        source: Notaires de France, valeur verte 2024
+      F:
+        libelle: F
+        coef: 0.92
+        plage:
+        - 0.84
+        - 0.96
+        justification: 'Passoire thermique : interdiction de louer à venir, travaux à prévoir.'
+        source: Notaires de France, valeur verte 2024
+      G:
+        libelle: G
+        coef: 0.88
+        plage:
+        - 0.74
+        - 0.94
+        justification: 'Passoire thermique : location interdite, travaux lourds. Intègre déjà le coût des travaux
+          énergétiques (ne pas les déduire une seconde fois).'
+        source: Notaires de France, valeur verte 2024
+  dpe_maison:
+    libelle: Performance énergétique (maison)
+    question: Quelle est l'étiquette DPE ?
+    defaut: D
+    options:
+      A:
+        libelle: A
+        coef: 1.17
+        plage:
+        - 1.08
+        - 1.22
+        justification: Valeur verte des maisons par rapport à la classe D.
+        source: Notaires de France, valeur verte 2024
+      B:
+        libelle: B
+        coef: 1.13
+        plage:
+        - 1.06
+        - 1.2
+        justification: Valeur verte des maisons par rapport à la classe D.
+        source: Notaires de France, valeur verte 2024
+      C:
+        libelle: C
+        coef: 1.07
+        plage:
+        - 1.03
+        - 1.12
+        justification: Valeur verte des maisons par rapport à la classe D.
+        source: Notaires de France, valeur verte 2024
+      D:
+        libelle: D (référence)
+        coef: 1.0
+        plage:
+        - 1.0
+        - 1.0
+        justification: Classe de référence.
+        source: Notaires de France, valeur verte 2024
+      E:
+        libelle: E
+        coef: 0.91
+        plage:
+        - 0.88
+        - 0.97
+        justification: Décote verte des maisons par rapport à la classe D.
+        source: Notaires de France, valeur verte 2024
+      F:
+        libelle: F
+        coef: 0.82
+        plage:
+        - 0.76
+        - 0.92
+        justification: Passoire thermique.
+        source: Notaires de France, valeur verte 2024
+      G:
+        libelle: G
+        coef: 0.75
+        plage:
+        - 0.66
+        - 0.89
+        justification: Passoire thermique ; intègre le coût des travaux énergétiques.
+        source: Notaires de France, valeur verte 2024
+parametres:
+  indexation:
+    valeur: 0.0
+    plage:
+    - -0.1
+    - 0.1
+    justification: 'Les ventes sont ramenées à la date de valeur au rythme mesuré sur les ventes retenues elles-mêmes
+      (régression sur 20 ventes au moins, réparties sur deux ans). À défaut, 0 %, sauf taux saisi.
+
+      '
+    source: 'Mesure sur DVF. Paris 2021-2025 : −2,7 %/an, confirmé par trois méthodes indépendantes.'
+  seuils_tension:
+    valeur:
+      tendu: 6000
+      moyen: 3000
+    plage:
+    - 0
+    - 100000
+    justification: Repère de zone faute de saisie (sert aux forfaits parking/cave et au taux de capitalisation).
+    source: Calibrage Expertisia ; saisir `tension` dans le bien pour l'imposer.
+  parking:
+    valeur:
+      tendu: 25000
+      moyen: 15000
+      detendu: 8000
+    plage:
+    - 0
+    - 100000
+    justification: Repère forfaitaire par place, à remplacer par des ventes de parkings du secteur.
+    source: Repères de marché Expertisia
+  cave:
+    valeur:
+      tendu: 8000
+      moyen: 5000
+      detendu: 3000
+    plage:
+    - 0
+    - 30000
+    justification: Repère forfaitaire par cave.
+    source: Repères de marché Expertisia
+  piscine:
+    valeur: 25000
+    plage:
+    - 0
+    - 150000
+    justification: Forfait pour une piscine enterrée en bon état.
+    source: Repères de marché Expertisia
+  dpe_regions:
+    source: Notaires de France, valeur verte des logements, transactions 2024 (déc. 2025 ; calcul ADNOV, bases BIEN
+      et Perval)
+    valeur:
+      appartement:
+        hdf:
+        - null
+        - null
+        - -7
+        - -14
+        - -19
+        nor:
+        - 15
+        - 7
+        - -4
+        - -8
+        - -18
+        bre:
+        - 13
+        - 6
+        - -3
+        - -11
+        - -20
+        pdl:
+        - 11
+        - 4
+        - -5
+        - -10
+        - -15
+        cvl:
+        - null
+        - null
+        - null
+        - null
+        - -15
+        ges:
+        - 12
+        - 6
+        - -8
+        - -13
+        - -24
+        bfc:
+        - 13
+        - 4
+        - -6
+        - -16
+        - -25
+        naq:
+        - 12
+        - 5
+        - -8
+        - -13
+        - -22
+        ara:
+        - 11
+        - 5
+        - -6
+        - -9
+        - -15
+        occ:
+        - 20
+        - 7
+        - -5
+        - -9
+        - -14
+        pac:
+        - 13
+        - 6
+        - -5
+        - -10
+        - -21
+        paris:
+        - null
+        - null
+        - -2
+        - -6
+        - -10
+        pc:
+        - 8
+        - 3
+        - -3
+        - -7
+        - -14
+        gc:
+        - 7
+        - 3
+        - -4
+        - -9
+        - -17
+      maison:
+        hdf:
+        - 12
+        - 7
+        - -10
+        - -21
+        - -29
+        nor:
+        - 13
+        - 6
+        - -7
+        - -17
+        - -24
+        bre:
+        - 13
+        - 6
+        - -9
+        - -19
+        - -22
+        pdl:
+        - 11
+        - 6
+        - -9
+        - -18
+        - -24
+        cvl:
+        - 14
+        - 7
+        - -10
+        - -20
+        - -27
+        ges:
+        - 17
+        - 11
+        - -11
+        - -21
+        - -30
+        bfc:
+        - 17
+        - 8
+        - -9
+        - -21
+        - -29
+        naq:
+        - 16
+        - 8
+        - -11
+        - -23
+        - -32
+        ara:
+        - 12
+        - 6
+        - -7
+        - -17
+        - -24
+        occ:
+        - 19
+        - 9
+        - -10
+        - -16
+        - -21
+        pac:
+        - 12
+        - 5
+        - -8
+        - -12
+        - -20
+        paris:
+        - null
+        - null
+        - -3
+        - -7
+        - -11
+        pc:
+        - null
+        - null
+        - -3
+        - -7
+        - -11
+        gc:
+        - 8
+        - 4
+        - -5
+        - -11
+        - -16
+    libelles:
+      hdf: Hauts-de-France
+      nor: Normandie
+      bre: Bretagne
+      pdl: Pays de la Loire
+      cvl: Centre-Val de Loire
+      ges: Grand Est
+      bfc: Bourgogne-Franche-Comté
+      naq: Nouvelle-Aquitaine
+      ara: Auvergne-Rhône-Alpes
+      occ: Occitanie
+      pac: Provence-Alpes-Côte d'Azur
+      paris: Paris
+      pc: petite couronne
+      gc: grande couronne
+    departements:
+      hdf: 02,59,60,62,80
+      nor: 14,27,50,61,76
+      bre: 22,29,35,56
+      pdl: 44,49,53,72,85
+      cvl: 18,28,36,37,41,45
+      ges: 08,10,51,52,54,55,57,67,68,88
+      bfc: 21,25,39,58,70,71,89,90
+      naq: 16,17,19,23,24,33,40,47,64,79,86,87
+      ara: 01,03,07,15,26,38,42,43,63,69,73,74
+      occ: 09,11,12,30,31,32,34,46,48,65,66,81,82
+      pac: 04,05,06,13,83,84
+      paris: '75'
+      pc: 92,93,94
+      gc: 77,78,91,95
+  fourchette:
+    valeur:
+      courant: 0.08
+      atypique: 0.15
+    plage:
+    - 0.03
+    - 0.25
+    justification: Fourchette de l'avis de valeur autour de la valeur centrale.
+    source: Calibrage Expertisia
+  marge_negociation:
+    valeur:
+      tendu: 0.032
+      moyen: 0.054
+      detendu: 0.08
+    plage:
+    - 0.0
+    - 0.2
+    justification: Écart moyen entre prix affiché et prix signé. Sert à proposer un prix de présentation ; l'acte
+      DVF est un prix signé, l'annonce un prix demandé.
+    source: 'T1 2026 : baromètre LPI-IAD 5,4 %, réseau Laforêt 5,1 %, observatoire Interkab 5,3 % ; Paris 3,2-3,8
+      %, marchés détendus 8 % et plus'
+annexes:
+  balcon:
+    libelle: Balcon
+    coef: 0.2
+    plage:
+    - 0.1
+    - 0.3
+    justification: Balcon utilisable (table, chaises).
+    source: Doctrine, surface utile pondérée
+  terrasse_petite:
+    libelle: Terrasse de plain-pied
+    coef: 0.2
+    plage:
+    - 0.15
+    - 0.35
+    justification: Petite terrasse prolongeant le séjour.
+    source: Doctrine, surface utile pondérée (appartement urbain)
+  terrasse_grande:
+    libelle: Grande terrasse
+    coef: 0.1
+    plage:
+    - 0.05
+    - 0.25
+    justification: Le prix du m² de terrasse décroît avec la surface.
+    source: Doctrine, surface utile pondérée
+  loggia:
+    libelle: Loggia
+    coef: 0.3
+    plage:
+    - 0.2
+    - 0.5
+    justification: Espace couvert, souvent fermable.
+    source: Doctrine, surface utile pondérée
+  jardin_petit:
+    libelle: Jardin (petit)
+    coef: 0.1
+    plage:
+    - 0.0
+    - 0.15
+    justification: Jardinet privatif ; 0 s'il n'a pas d'usage.
+    source: Doctrine, surface utile pondérée
+  jardin_grand:
+    libelle: Jardin (grand)
+    coef: 0.05
+    plage:
+    - 0.02
+    - 0.1
+    justification: Le prix du m² de jardin décroît avec la surface.
+    source: Doctrine, surface utile pondérée
+  garage:
+    libelle: Garage attenant
+    coef: 0.36
+    plage:
+    - 0.32
+    - 0.4
+    justification: Garage en annexe d'une maison ; hors œuvre × 0,80.
+    source: Doctrine, maisons

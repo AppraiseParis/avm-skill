@@ -1,0 +1,22 @@
+{
+  "reference": "AV-2026-014",
+  "date": "2026-12-01",
+  "client": {"nom": "M. et Mme Exemple"},
+  "bien": {
+    "adresse": "10 rue Oberkampf, 75011 Paris",
+    "type": "appartement",
+    "surface": 62.4,
+    "pieces": 3,
+    "etage": 4,
+    "etages_total": 6,
+    "ascenseur": true,
+    "etat": "bon",
+    "vue": "degagee",
+    "dpe": "D",
+    "annexes": [{"categorie": "balcon", "surface": 4}],
+    "cave": 1
+  },
+  "points_forts": ["Séjour traversant", "Balcon exposé sud-ouest", "Proche métro Filles du Calvaire"],
+  "points_attention": ["Cuisine à rafraîchir", "Charges de copropriété élevées"],
+  "commentaire": "Appartement familial bien placé, dans un immeuble entretenu. Le marché du quartier reste actif ; une mise en vente au prix conseillé devrait susciter des visites rapidement."
+}

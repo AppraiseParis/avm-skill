@@ -1,0 +1,14 @@
+# Identité de l'agence ou du mandataire, reprise en en-tête, pied de page et signature.
+nom: Agence Exemple Immobilier
+adresse: 1 rue de l'Exemple, 75011 Paris
+telephone: 01 00 00 00 00
+email: contact@agence-exemple.fr
+site: www.agence-exemple.fr
+mentions_legales: "Carte T n° CPI 0000 0000 000 000 000 — CCI Paris — RCP n° 0000"
+logo:                       # chemin d'une image PNG ou JPG (facultatif)
+couleur_principale: "#0E6E55"
+couleur_secondaire: "#E6F2EE"
+signataire:
+  nom: Prénom Nom
+  titre: Conseiller immobilier
+  lieu: Paris

@@ -1,0 +1,18 @@
+# Trame de l'avis de valeur — modèle par défaut.
+# Rubriques disponibles (id) : synthese, bien, atouts, marche, ajustements, commentaire, mentions.
+# Pour reproduire la trame de votre agence, voir references/reproduire-un-modele.md.
+nom: Avis de valeur — modèle par défaut
+page: {marges_mm: 16}
+couverture:
+  titre: Avis de valeur
+sections:
+  - id: synthese
+  - id: bien
+  - id: atouts
+  - id: marche
+  - id: ajustements
+  - id: commentaire
+  - id: mentions
+pied_de_page: "{marque.nom} — {marque.mentions_legales}"
+numerotation: "{page}/{total}"
+signature: true

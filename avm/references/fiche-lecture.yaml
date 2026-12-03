@@ -1,0 +1,63 @@
+# Champs à relever pour un avis de valeur. La consigne de lecture en est générée.
+# Jamais de prix, de loyer ou de coût de travaux demandé au modèle.
+champs:
+  adresse:
+    libelle: Adresse complète du bien
+    type: texte
+  type:
+    libelle: Nature du bien
+    type: choix
+    options:
+    - appartement
+    - maison
+  surface:
+    libelle: Surface habitable ou loi Carrez en m²
+    type: nombre
+    consigne: privilégier le certificat de mesurage
+  pieces:
+    libelle: Nombre de pièces principales
+    type: entier
+  etage:
+    libelle: Étage du logement (0 = rez-de-chaussée)
+    type: entier
+  etages_total:
+    libelle: Nombre d'étages de l'immeuble
+    type: entier
+  ascenseur:
+    libelle: Présence d'un ascenseur
+    type: booléen
+  dpe:
+    libelle: Étiquette énergie du DPE
+    type: choix
+    options:
+    - A
+    - B
+    - C
+    - D
+    - E
+    - F
+    - G
+  annee_construction:
+    libelle: Année ou époque de construction
+    type: texte
+  terrain:
+    libelle: Surface du terrain en m² (maison)
+    type: nombre
+  cave:
+    libelle: Nombre de caves
+    type: entier
+  parking:
+    libelle: Nombre de places de parking ou boxes
+    type: entier
+  annexes:
+    libelle: 'Balcon, terrasse, loggia, jardin : nature et surface'
+    type: texte
+  charges_copro:
+    libelle: Charges de copropriété annuelles
+    type: nombre
+  taxe_fonciere:
+    libelle: Taxe foncière annuelle
+    type: nombre
+  travaux_votes:
+    libelle: Travaux votés en assemblée générale (objet, montant, quote-part)
+    type: texte

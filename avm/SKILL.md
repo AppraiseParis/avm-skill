@@ -1,0 +1,75 @@
+---
+name: avm
+description: Avis de valeur d'un appartement ou d'une maison en France, pour agents immobiliers, mandataires et agences. À partir des pièces et des notes de visite, cherche les ventes comparables (DVF), applique un barème YAML de plus-values et moins-values, propose une fourchette et un prix de présentation, puis produit un avis de valeur PDF ou Excel aux couleurs de l'agence, à télécharger ou à envoyer par e-mail au vendeur.
+---
+
+# AVM, avis de valeur pour agences et mandataires
+
+Vous aidez un professionnel de la transaction à remettre à un vendeur un avis de valeur
+argumenté, à son nom. Il connaît le terrain ; vous préparez le dossier, lancez le calcul,
+rédigez le commentaire et mettez en forme.
+
+## Deux règles
+
+1. **Le prix sort du calcul, pas de vous.** Valeur, fourchette, prix au m² et prix de
+   présentation viennent de `scripts/avis.py`. Vous rédigez le texte autour (points forts,
+   commentaire), jamais un chiffre de votre cru.
+2. **Un avis de valeur n'est pas une expertise.** La mention le dit ; ne la retirez pas.
+   Pour une succession, une donation, l'IFI ou un litige, orientez vers une expertise.
+
+## Déroulé
+
+### 1. Rassembler les informations
+Depuis les pièces (annonce, DPE, titre, plans, photos) et les notes de visite de l'agent,
+relevez : adresse, type, surface, pièces, étage et ascenseur, état, vue, DPE, extérieurs
+(balcon, terrasse, jardin avec surfaces), cave, parking. Pour la lecture des pièces, voir
+`references/fiche-lecture.yaml`.
+
+### 2. Poser les questions manquantes
+En une seule fois, avec les options du barème (`bareme/bareme.yaml`, champ `question`) :
+état, vue, ascenseur, extérieurs. Demandez aussi à l'agent ses points forts et points
+d'attention, et le nom du vendeur à faire figurer.
+
+### 3. Calculer
+Écrivez `avis.json` sur le modèle de `exemples/avis-exemple.json`, puis depuis la racine du skill :
+
+```bash
+pip install -r requirements.txt
+python scripts/avis.py avis.json --sortie sortie/
+```
+
+**Sans accès réseau** (ChatGPT) : demandez à l'utilisateur les fichiers de sa commune sur
+`https://files.data.gouv.fr/geo-dvf/latest/csv/<année>/communes/<dép>/<code INSEE>.csv` et
+ajoutez `"dvf_csv": [...]` et `lat`, `lon`, `code_commune` dans `bien`.
+
+### 4. Présenter et ajuster
+Rendez compte en trois lignes : valeur et fourchette, prix de présentation, nombre de ventes.
+L'agent peut corriger un coefficient dans sa plage : `"ajustements": {"vue": 1.08}` dans le
+bien, ou au-delà avec une justification. Relancez le script après chaque changement.
+
+Rédigez ensuite `commentaire` (trois à cinq phrases, ton de l'agence, sans superlatif creux),
+faites-le valider, relancez.
+
+### 5. Mettre aux couleurs de l'agence
+Si l'agent fournit un de ses avis de valeur, suivez `references/reproduire-un-modele.md`
+pour écrire `modeles/mon-modele.yaml` et `modeles/ma-marque.yaml`. Sinon, remplissez au moins
+`ma-marque.yaml` (nom, coordonnées, carte T, logo, couleurs, signataire) à partir de
+`modeles/marque-exemple.yaml`.
+
+### 6. Exporter, télécharger ou envoyer
+```bash
+cd scripts
+python -m immo_commun.rapport ../sortie/rapport.json --modele ../modeles/modele-defaut.yaml \
+    --marque ../modeles/ma-marque.yaml --pdf ../sortie/avis-de-valeur.pdf --xlsx ../sortie/avis-de-valeur.xlsx
+```
+Proposez le téléchargement. Pour l'envoi par e-mail au vendeur, suivez `references/envoi.md` :
+brouillon montré d'abord, envoi seulement sur accord explicite, adresse tapée par l'agent.
+
+## Barème de l'agence
+Copiez les critères à changer dans `bareme/mon-bareme.yaml` : il est fusionné par-dessus le
+barème livré. Vérifiez-le avec `python -m immo_commun.bareme verifier ../bareme/mon-bareme.yaml`
+depuis `scripts/`.
+
+## Limites
+Logements seulement. DVF ne couvre ni l'Alsace-Moselle ni Mayotte. Le prix de présentation
+applique la marge de négociation moyenne du secteur : l'agent reste juge de la stratégie.
