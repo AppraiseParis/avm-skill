@@ -26,6 +26,7 @@ from immo_commun import bareme as B  # noqa: E402
 from immo_commun import comparaison as C  # noqa: E402
 from immo_commun import dvf as D  # noqa: E402
 from immo_commun import marche as M  # noqa: E402
+from immo_commun import donnees as DP  # noqa: E402
 from immo_commun import selection as S  # noqa: E402
 from immo_commun.rapport import euros, nombre  # noqa: E402
 
@@ -39,7 +40,7 @@ def main(argv=None):
     ap.add_argument("avis")
     ap.add_argument("--sortie", default="sortie")
     ap.add_argument("--bareme", default=os.path.join(RACINE, "bareme", "bareme.yaml"))
-    ap.add_argument("--hors-ligne", action="store_true", help="sans carte (aucun appel réseau hors DVF)")
+    ap.add_argument("--hors-ligne", action="store_true", help="sans carte ni données publiques (aucun appel réseau hors DVF)")
     a = ap.parse_args(argv)
     os.makedirs(a.sortie, exist_ok=True)
     with open(a.avis, encoding="utf-8") as f:
@@ -62,6 +63,17 @@ def main(argv=None):
         if not g:
             sys.exit("Adresse introuvable : précisez-la ou donnez lat/lon/code_commune.")
         bien.update(lat=g["lat"], lon=g["lon"], code_commune=g["code_commune"], adresse_normalisee=g["label"])
+    # Données publiques autour du bien, chacune avec sa source ; « indisponible » si l'appel échoue.
+    pub = av.get("donnees_publiques")
+    if pub is None and not a.hors_ligne:
+        pub = DP.collecter(bien, "avm")
+        with open(os.path.join(a.sortie, "donnees_publiques.json"), "w", encoding="utf-8") as f:
+            json.dump(pub, f, ensure_ascii=False, indent=1)
+    pub = pub or {}
+    d_pub = pub.get("dpe") or {}
+    if not bien.get("dpe") and d_pub.get("etat") == "ok" and not d_pub["detail"].get("ambigu"):
+        bien["dpe"] = d_pub["valeur"]  # préremplissage depuis la base de l'ADEME, signalé dans l'avis
+        bien["dpe_source"] = f"base des DPE de l'ADEME, n° {d_pub['detail'].get('numero')}"
     cf = av.get("comparables_fichier") or os.path.join(a.sortie, "comparables.json")
     # Choix des comparables : filtres + score de similarité (barème `selection`), puis le choix de
     # l'agent (`comparables_choix` : inclure / exclure par identifiant de mutation).
@@ -82,6 +94,7 @@ def main(argv=None):
     presentation = C.arrondi(valeur / (1 - marge), 5000)
 
     resultat = {"valeur": valeur, "fourchette": [bas, haut], "prix_presentation": presentation, "marge_negociation": marge,
+                "donnees_publiques": pub,
                 **{k: res[k] for k in res if k != "comparables"}}
     with open(os.path.join(a.sortie, "resultat.json"), "w", encoding="utf-8") as f:
         json.dump(resultat, f, ensure_ascii=False, indent=1)
@@ -96,7 +109,7 @@ def main(argv=None):
         desc.append(["État", b["criteres"]["etat"]["options"].get(bien["etat"], {}).get("libelle", bien["etat"])])
     for k, lib in (("dpe", "DPE"), ("terrain", "Terrain (m²)")):
         if bien.get(k):
-            desc.append([lib, str(bien[k])])
+            desc.append([lib, str(bien[k]) + (f" (prérempli depuis la {bien['dpe_source']})" if k == "dpe" and bien.get("dpe_source") else "")])
     if res["annexes"]:
         desc.append(["Extérieurs", ", ".join(f"{x['libelle']} {nombre(x['surface'], 1)} m²" for x in res["annexes"])])
     if res["forfaits"]:
@@ -141,6 +154,8 @@ def main(argv=None):
         sys.exit(f"Étude de marché refusée : {e}")
     if note:
         secs["marche_local"] = M.rubrique(note, "avm")
+    if pub:
+        secs["donnees_publiques"] = DP.rubrique(pub, "Le quartier en données publiques")
     client = av.get("client", {})
     rapport = {"titre": av.get("titre") or "Avis de valeur", "sous_titre": adr + (f" — pour {client['nom']}" if client.get("nom") else ""),
                "reference": av.get("reference"), "date": dv_fr,

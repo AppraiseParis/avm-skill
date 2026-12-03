@@ -43,6 +43,12 @@ bien. **Sans accès réseau** (ChatGPT) : récupérez les ventes avec le MCP pub
 enregistrez les réponses dans des fichiers et ajoutez `"dvf_fichiers": [...]` ainsi que `lat`,
 `lon`, `code_commune` dans `bien`. La marche à suivre est dans `references/dvf.md`.
 
+Le script interroge aussi les données publiques du quartier (taxe foncière, DPE publié à
+l'adresse, argiles, bruit, antennes, ventes de la commune, population, zone tendue), chacune avec
+sa source, dans la rubrique « Le quartier en données publiques ». Un service muet y est écrit
+« indisponible ». Si l'avis ne donne pas de DPE, celui publié à l'adresse est prérempli : signalez-le
+à l'agent, qui le confirme. `--hors-ligne` retire ces données et la carte.
+
 ### 4. Choisir les comparables
 Le script retient les 8 à 12 ventes les plus semblables, avec un score et la raison du choix
 (`sortie/comparables.json`, et l'affichage de `immo_commun.selection.presenter`). Montrez-les à
