@@ -94,6 +94,7 @@ cd scripts
 python -m immo_commun.rapport ../sortie/rapport.json --modele ../modeles/modele-defaut.yaml \
     --pdf ../sortie/avis-de-valeur.pdf --xlsx ../sortie/avis-de-valeur.xlsx
 ```
+Le PDF reprend l'avis de valeur que l'application Expertisia exporte (forme « avis ») : page de garde, mission, référentiel et fiabilité, identification du bien, conclusion, hypothèses et réserves, attestation. Les gabarits sont dans `scripts/immo_commun/gabarits/expertisia/`. Le prix de présentation, les points forts et le commentaire de l'agent n'y figurent pas, comme dans l'application : `--generique` garde la mise en page du modèle, qui les contient.
 Le script dit quel moteur a produit le PDF ; « reportlab » signifie une mise en page simplifiée.
 Proposez le téléchargement. Pour l'envoi par e-mail au vendeur, suivez `references/envoi.md` :
 brouillon montré d'abord, envoi seulement sur accord explicite, adresse tapée par l'agent.

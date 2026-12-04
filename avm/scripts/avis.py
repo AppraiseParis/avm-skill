@@ -30,6 +30,7 @@ from immo_commun import donnees as DP  # noqa: E402
 from immo_commun import types_bien as TB  # noqa: E402
 from immo_commun import selection as S  # noqa: E402
 from immo_commun.rapport import euros, nombre  # noqa: E402
+import app_avis as APP  # noqa: E402
 
 MENTION = ("Le présent avis de valeur est établi par un professionnel de la transaction à partir des "
            "informations communiquées et des ventes publiées (DVF). Il ne constitue pas une expertise en "
@@ -167,6 +168,8 @@ def main(argv=None):
                "valeur": {"libelle": f"Valeur estimée au {dv_fr}", "retenue": valeur, "bas": bas, "haut": haut,
                           "prix_m2": round(valeur / bien["surface"]), "mention": "Net vendeur, hors honoraires."},
                "sections": secs}
+    # Même document que l'avis de valeur exporté par l'appli (forme « avis ») ; `--generique` garde la mise en page du modèle.
+    rapport["app"] = APP.construire(av, bien, res, valeur, bas, haut, date_valeur, pub, MENTION)
     with open(os.path.join(a.sortie, "rapport.json"), "w", encoding="utf-8") as f:
         json.dump(rapport, f, ensure_ascii=False, indent=1)
     print(f"Valeur estimée : {euros(valeur)} ({euros(bas)} – {euros(haut)}), présentation {euros(presentation)}, "
