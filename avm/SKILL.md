@@ -80,17 +80,21 @@ Rédigez ensuite `commentaire` (trois à cinq phrases, ton de l'agence, sans sup
 faites-le valider, relancez.
 
 ### 7. Mettre aux couleurs de l'agence
-Si l'agent fournit un de ses avis de valeur, suivez `references/reproduire-un-modele.md`
-pour écrire `modeles/mon-modele.yaml` et `modeles/ma-marque.yaml`. Sinon, remplissez au moins
-`ma-marque.yaml` (nom, coordonnées, carte T, logo, couleurs, signataire) à partir de
-`modeles/marque-exemple.yaml`.
+Le rapport prend l'identité du profil enregistré (`~/.config/immo-skills/marque.yaml`), sans
+`--marque`. S'il n'existe pas, demandez une seule fois si l'utilisateur veut personnaliser ses rapports,
+selon le parcours de `references/profil.md` (oui : créer le profil ; non : thème par défaut,
+question notée dans `~/.config/immo-skills/etat.yaml` et rappel d'une ligne à la livraison). Le thème du
+PDF est celui de l'application Renta ; la marque s'applique par-dessus.
+Si l'agent fournit un de ses avis de valeur, suivez aussi `references/reproduire-un-modele.md`
+pour écrire `modeles/mon-modele.yaml` (rubriques, intitulés, mentions).
 
 ### 8. Exporter, télécharger ou envoyer
 ```bash
 cd scripts
 python -m immo_commun.rapport ../sortie/rapport.json --modele ../modeles/modele-defaut.yaml \
-    --marque ../modeles/ma-marque.yaml --pdf ../sortie/avis-de-valeur.pdf --xlsx ../sortie/avis-de-valeur.xlsx
+    --pdf ../sortie/avis-de-valeur.pdf --xlsx ../sortie/avis-de-valeur.xlsx
 ```
+Le script dit quel moteur a produit le PDF ; « reportlab » signifie une mise en page simplifiée.
 Proposez le téléchargement. Pour l'envoi par e-mail au vendeur, suivez `references/envoi.md` :
 brouillon montré d'abord, envoi seulement sur accord explicite, adresse tapée par l'agent.
 

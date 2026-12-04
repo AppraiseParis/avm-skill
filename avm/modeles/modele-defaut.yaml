@@ -15,6 +15,6 @@ sections:
   - id: donnees_publiques
   - id: commentaire
   - id: mentions
-pied_de_page: "{marque.nom} — {marque.mentions_legales}"
+pied_de_page: "{marque.nom} — {marque.carte_professionnelle}"
 numerotation: "{page}/{total}"
 signature: true

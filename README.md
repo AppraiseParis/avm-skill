@@ -77,9 +77,36 @@ C'est une version allégée d'Expertisia : pas de décotes d'appréciation, pas 
 | `references/` | champs à lire dans les pièces, reproduction d'un modèle d'avis, envoi par e-mail |
 | `exemples/avis-exemple.json` | un avis complet pour essayer |
 
-## Votre propre trame
+## Personnaliser le rapport
 
-Si l'agence a déjà un modèle d'avis de valeur, donnez-en un exemplaire au skill. Il en recopie les rubriques, les intitulés et les mentions dans `modeles/mon-modele.yaml`, et l'identité dans `modeles/ma-marque.yaml`.
+Le PDF reprend par défaut la présentation du rapport que l'application Renta exporte : même page de garde, mêmes polices, mêmes couleurs, mêmes tableaux. Vous n'avez rien à régler pour l'obtenir. Trois fichiers permettent de le mettre à votre image.
+
+### Votre profil, enregistré une fois
+
+Votre nom, vos coordonnées, vos numéros (SIRET, carte professionnelle ou RSAC), votre assurance RCP, vos logos et votre signature vivent dans un seul fichier : `~/.config/immo-skills/marque.yaml`, c'est-à-dire le dossier `.config/immo-skills` de votre dossier personnel. Au premier rapport, le skill vous demande si vous voulez personnaliser vos rapports. Si vous répondez oui, il vous pose les questions et enregistre le profil. Si vous répondez non, il utilise le thème par défaut, ne vous reposera plus la question (il le note dans `~/.config/immo-skills/etat.yaml`) et vous rappelle d'une ligne que vous pouvez personnaliser à tout moment en le demandant. Une fois le profil créé, chaque avis le reprend sans rien redemander, et les trois skills (avm, expertisia, renta) partagent le même profil. Pour le changer, dites-le simplement : « change mon adresse », « voici mon nouveau logo ». Le patron du fichier est `avm/modeles/marque-exemple.yaml` (données fictives).
+
+### Couleurs, logo, police et style
+
+Dans ce même fichier :
+
+- `logo` : l'image de votre logo (PNG ou JPG) ;
+- `couleur_principale` et `couleur_secondaire` : vos couleurs, à la place de celles du thème (titres, fonds de tableau) ;
+- `police` : le nom d'une police installée sur votre ordinateur ;
+- `css` : une feuille de style à vous, appliquée après le thème, pour aller plus loin (marges, tailles, encadrés).
+
+Sans ces lignes, le thème par défaut s'applique tel quel.
+
+### Les rubriques et leur ordre
+
+Le fichier de modèle (`modeles/modele-defaut.yaml`) règle ce que contient le avis : quelles rubriques, dans quel ordre, avec quels intitulés, et les textes qui reviennent à chaque fois (réserves, mentions). Copiez-le sous le nom `modeles/mon-modele.yaml` pour le modifier. Si l'agence a déjà un modèle d'avis de valeur, donnez-en un exemplaire au skill : il en recopie les rubriques, les intitulés et les mentions dans ce fichier.
+
+### Reprendre le style d'un de vos rapports
+
+À venir : vous donnerez au skill un PDF de vos rapports, et il en reprendra la mise en page (couleurs, polices, disposition) dans une feuille de style à votre nom.
+
+### Ce qu'il faut pour le PDF
+
+Le PDF est produit à partir d'une page HTML. Le moteur utilisé est WeasyPrint, installé par `requirements.txt` ; sur Mac, il a besoin de la bibliothèque Pango (`brew install pango`), et sur Linux des paquets Pango habituels. À défaut, le skill se sert de Chrome ou Chromium s'il en trouve un sur l'ordinateur (la variable `IMMO_CHROME` peut indiquer son chemin). Sans aucun des deux, il produit une version plus simple de la mise en page avec reportlab, et le dit. L'option `--html fichier.html` garde aussi la page HTML, qui s'ouvre dans un navigateur.
 
 ## Envoi par e-mail
 
@@ -231,7 +258,7 @@ n'affirmons pas que les données restent en Europe.
 
 ## Le socle commun
 
-`avm/scripts/immo_commun/` est partagé par les trois skills (Renta, AVM, Expertisia) et recopié à l'identique dans chacun pour qu'ils s'installent seuls. Il contient l'interrogation des ventes DVF, le géocodage, le chargement du barème YAML, la consigne de lecture des pièces, l'export PDF et Excel et l'envoi par e-mail. Il porte aussi le choix des comparables (`selection.py`) l'étude de marché (`marche.py`) et les données publiques (`donnees.py`). Sa version est dans `immo_commun/VERSION`. Une correction faite ici doit être reportée dans les deux autres dépôts.
+`avm/scripts/immo_commun/` est partagé par les trois skills (Renta, AVM, Expertisia) et recopié à l'identique dans chacun pour qu'ils s'installent seuls. Il contient l'interrogation des ventes DVF, le géocodage, le chargement du barème YAML, la consigne de lecture des pièces, l'export PDF (thèmes `rapport_html.py` et `themes/`, polices sous licence OFL) et Excel et l'envoi par e-mail. Il porte aussi le choix des comparables (`selection.py`) l'étude de marché (`marche.py`) et les données publiques (`donnees.py`). Sa version est dans `immo_commun/VERSION`. Une correction faite ici doit être reportée dans les deux autres dépôts.
 
 ## Tests
 
