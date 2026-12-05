@@ -5,6 +5,8 @@
     "nom": "M. et Mme Exemple"
   },
   "finalite": "vente",
+  "visite": "interieure",
+  "date_visite": "2026-11-28",
   "bien": {
     "adresse": "10 rue Oberkampf, 75011 Paris",
     "type": "appartement",
