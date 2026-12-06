@@ -17,6 +17,13 @@
     "ascenseur": true,
     "etat": "bon",
     "vue": "degagee",
+    "vis_a_vis": "aucun",
+    "cote": "rue",
+    "bruit": "modere",
+    "luminosite": "bonne",
+    "exposition": "traversant",
+    "standing": "standard",
+    "parties_communes": "bon",
     "dpe": "D",
     "annexes": [
       {
@@ -24,7 +31,9 @@
         "surface": 4
       }
     ],
-    "cave": 1
+    "cave": 1,
+    "occupation": "libre",
+    "parking": 0
   },
   "points_forts": [
     "Séjour traversant",

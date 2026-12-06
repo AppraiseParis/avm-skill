@@ -31,10 +31,78 @@ from immo_commun import types_bien as TB  # noqa: E402
 from immo_commun import selection as S  # noqa: E402
 from immo_commun.rapport import euros, nombre  # noqa: E402
 import app_avis as APP  # noqa: E402
+from moteur_app import pont as PONT  # noqa: E402
+from moteur_app import rapport as RAPP  # noqa: E402
+
+# Questions fermées de l'avis : chaque réponse place le curseur de l'application à sa valeur pré-remplie.
+# L'agent choisit une réponse ; il ne règle pas le pourcentage (réservé à l'expert, skill Expertisia).
+QUESTIONS = {k: PONT.OPTIONS[i] for k, i in PONT.SELECTS.items()
+             if k in ("etat", "vue", "vis_a_vis", "cote", "bruit", "luminosite", "exposition", "standing",
+                      "environnement", "qualite_rue", "parties_communes", "hauteur")}
+QUESTIONS.update(dpe=list("ABCDEFG"), occupation=["libre", "loue"], parking=[0, 1, 2])
+OUI_NON = ("ascenseur", "cave", "piscine", "copro_fragile", "gros_travaux_prevus", "adresse_prime")
 
 MENTION = ("Le présent avis de valeur est établi par un professionnel de la transaction à partir des "
            "informations communiquées et des ventes publiées (DVF). Il ne constitue pas une expertise en "
            "valeur vénale au sens de la Charte de l'expertise et n'est pas opposable à des tiers.")
+
+
+def verifier_reponses(av, bien):
+    """Refuse une réponse hors des choix proposés et tout réglage libre d'un curseur."""
+    if av.get("decotes") or bien.get("ajustements"):
+        sys.exit("Avis refusé : l'avis de valeur ne règle pas les curseurs à la main ; répondez aux questions "
+                 "(le réglage fin est celui de l'expert, skill Expertisia).")
+    err = []
+    for k, choix in QUESTIONS.items():
+        v = bien.get(k)
+        if v in (None, "", []):
+            continue
+        if (str(v).upper() if k == "dpe" else v) not in choix and str(v) not in [str(c) for c in choix]:
+            err.append(f"{k} = {v!r} : réponses possibles {', '.join(str(c) for c in choix if c != '')}")
+    for k in OUI_NON:
+        if bien.get(k) not in (None, True, False, 0, 1):
+            err.append(f"{k} = {bien[k]!r} : oui (true) ou non (false)")
+    if err:
+        sys.exit("Réponse hors des choix proposés :\n- " + "\n- ".join(err))
+
+
+def tableau_curseurs(res):
+    """Curseurs de la grille de l'application placés par les réponses, puis le passage à la valeur."""
+    lignes = [[l["libelle"], f"{l['retenue'] * 100:+.1f} %".replace(".", ","),
+               "non cumulé en entier avec un facteur voisin" if l.get("non_cumul") else ""] for l in res["lignes_bareme"]]
+    lignes += [[lib, euros(round(v)), ""] for lib, v in res.get("cascade") or [] if lib in ("Valeur de marché brute",)]
+    return {"type": "tableau", "colonnes": ["Critère", "Effet", "Remarque"],
+            "lignes": lignes or [["—", "aucun", "bien conforme à la référence des ventes"]], "largeurs": [0.45, 0.15, 0.40],
+            "note": "Chaque réponse place le curseur à la valeur que propose la grille de l'application Expertisia ; "
+                    "les facteurs corrélés ne se cumulent pas (le plus fort en entier, le suivant à moitié)."}
+
+
+def dossier_application(av, bien, date_valeur):
+    """L'avis au format du dossier d'Expertisia : mêmes réponses, même formulaire de l'application."""
+    dos = {"mission": {"finalite": av.get("finalite") or "vente", "date_valeur": date_valeur, "visite": av.get("visite")},
+           "bien": bien, "droit": {"type": "pleine_propriete"}, "comparables_choix": av.get("comparables_choix")}
+    if av.get("horloge"):
+        dos["horloge"] = av["horloge"]
+    return dos
+
+
+def moteur_application(a, av, bien, date_valeur):
+    """Valeur du moteur de l'application (le même qu'Expertisia), sur les réponses aux questions fermées."""
+    dos = dossier_application(av, bien, date_valeur)
+    cache = os.path.join(a.sortie, "dvf-application.json")
+    fournis = av.get("dvf_fichiers") or av.get("dvf_csv")
+    if fournis:   # ventes fournies (hors ligne) : les mêmes servent ici
+        base = os.path.dirname(os.path.abspath(a.avis))
+        lignes = D.lire([c if os.path.isabs(c) else os.path.join(base, c) for c in fournis])
+    elif os.path.exists(cache):
+        with open(cache, encoding="utf-8") as f:
+            lignes = json.load(f)
+    else:
+        an = dt.date.today().year
+        lignes = D.charger(annees=range(an - 2, an + 1), lat=bien["lat"], lon=bien["lon"], rayon=1000)
+        with open(cache, "w", encoding="utf-8") as f:
+            json.dump(lignes, f, ensure_ascii=False)
+    return PONT.evaluer(dos, bien, {}, date_valeur, lignes, en_ligne=not a.hors_ligne)
 
 
 def main(argv=None):
@@ -60,6 +128,7 @@ def main(argv=None):
         TB.normaliser(bien)
     except TB.TypeNonCouvert as e:
         sys.exit(f"Avis refusé : {e}. L'avis de valeur traite les appartements et les maisons.")
+    verifier_reponses(av, bien)
     date_valeur = av.get("date") or dt.date.today().isoformat()
     dv_fr = dt.date.fromisoformat(date_valeur).strftime("%d/%m/%Y")
 
@@ -85,23 +154,48 @@ def main(argv=None):
     # l'agent (`comparables_choix` : inclure / exclure par identifiant de mutation).
     choix = av.get("comparables_choix") or {}
     an = int(date_valeur[:4])
-    try:
-        comps = D.obtenir(bien, date_valeur, cf, av.get("dvf_fichiers") or av.get("dvf_csv"), av.get("rayon", 500),
-                          range(an - 3, an + 1), S.config(b, choix.get("nombre")), choix)
-    except S.ChoixRefuse as e:
-        sys.exit(f"Choix des comparables refusé : {e}")
-
-    res = C.evaluer(bien, comps, b, date_valeur)
+    APPM, appm_note = None, None
+    if av.get("moteur") != "skill":
+        try:
+            APPM = moteur_application(a, av, bien, date_valeur)
+        except PONT.HorsPerimetre as e:
+            appm_note = f"Moteur de l'application non applicable ({e}) : avis calculé par l'ancien barème du skill."
+            print(f"[moteur] {appm_note}", file=sys.stderr)
+    if APPM:
+        ra = APPM["resultat"]
+        ret, ec = RAPP.comparables(APPM["comparables"])
+        st_ = RAPP.stats(ret)
+        lignes = RAPP.lignes_decotes(APPM["grille"], {}, {}, {})
+        for l in lignes:
+            l.update(critere=l["cle"], libelle=f"{l['famille']} : {l['item']}", option_libelle="d'après vos réponses",
+                     coef=round(1 + l["retenue"], 4), impact_pct=round(l["retenue"] * 100, 1), source="grille de l'application")
+        zone, zone_src = C.tension(bien, st_.get("mediane") or 0, b)
+        res = {"valeur": APPM["valeur"], "stats": st_, "comparables": ret, "ecartees": ec, "rayon_m": 1000,
+               "lignes_bareme": lignes, "annexes": [], "forfaits": [], "zone": zone, "zone_source": zone_src,
+               "surface_ponderee": ra.get("surfaceUtilePonderee"), "indexation": APPM["meta"].get("tauxAnnuelSecteur"),
+               "dispersion": round((st_["q3"] - st_["q1"]) / st_["mediane"], 3) if st_.get("mediane") else None,
+               "marche": {"n": len(APPM["comparables"])}, "detail": list(ra.get("detailComp") or []),
+               "cascade": APPM["grille"]["etapes"]}
+        with open(cf, "w", encoding="utf-8") as f:
+            json.dump({"retenues": ret, "ecartees": ec}, f, ensure_ascii=False, indent=1)
+    else:
+        try:
+            comps = D.obtenir(bien, date_valeur, cf, av.get("dvf_fichiers") or av.get("dvf_csv"), av.get("rayon", 500),
+                              range(an - 3, an + 1), S.config(b, choix.get("nombre")), choix)
+        except S.ChoixRefuse as e:
+            sys.exit(f"Choix des comparables refusé : {e}")
+        res = C.evaluer(bien, comps, b, date_valeur)
     P = b["parametres"]
-    ecart = P["fourchette"]["valeur"]["atypique" if bien.get("atypique") else "courant"]
+    ecart = P["fourchette"]["valeur"]["atypique" if bien.get("atypique") or (APPM and APPM["resultat"].get("atypique")) else "courant"]
     valeur = C.arrondi(res["valeur"])
     bas, haut = C.fourchette(valeur, ecart)
     marge = P["marge_negociation"]["valeur"][res["zone"]]
     presentation = C.arrondi(valeur / (1 - marge), 5000)
 
     resultat = {"valeur": valeur, "fourchette": [bas, haut], "prix_presentation": presentation, "marge_negociation": marge,
-                "donnees_publiques": pub,
-                **{k: res[k] for k in res if k != "comparables"}}
+                "donnees_publiques": pub, "moteur": "application" if APPM else "skill", "moteur_note": appm_note,
+                "valeur_moteur": APPM["valeur"] if APPM else res["valeur"],
+                **{k: res[k] for k in res if k not in ("comparables", "valeur")}}
     with open(os.path.join(a.sortie, "resultat.json"), "w", encoding="utf-8") as f:
         json.dump(resultat, f, ensure_ascii=False, indent=1)
 
@@ -116,6 +210,8 @@ def main(argv=None):
     for k, lib in (("dpe", "DPE"), ("terrain", "Terrain (m²)")):
         if bien.get(k):
             desc.append([lib, str(bien[k]) + (f" (prérempli depuis la {bien['dpe_source']})" if k == "dpe" and bien.get("dpe_source") else "")])
+    if APPM and bien.get("annexes"):
+        desc.append(["Extérieurs", ", ".join(f"{x.get('categorie', '').capitalize()} {nombre(float(x.get('surface') or 0), 1)} m²" for x in bien["annexes"])])
     if res["annexes"]:
         desc.append(["Extérieurs", ", ".join(f"{x['libelle']} {nombre(x['surface'], 1)} m²" for x in res["annexes"])])
     if res["forfaits"]:
@@ -148,11 +244,12 @@ def main(argv=None):
             + ([{"type": "image", "chemin": carte_c, "hauteur_max_mm": 95,
                  "legende": "Ventes retenues, numérotées comme dans le tableau. Repère rouge : le bien. Fond : Plan IGN."}] if carte_c else [])
             + [C.tableau_selection(res["comparables"], 15)]},
-        "ajustements": {"titre": "Ce qui distingue le bien", "blocs": [C.tableau_bareme(res["lignes_bareme"])]},
+        "ajustements": {"titre": "Ce qui distingue le bien", "blocs": [tableau_curseurs(res) if APPM else C.tableau_bareme(res["lignes_bareme"])]},
         "commentaire": {"titre": "L'avis de l'agent", "blocs": [{"type": "texte", "texte": t} for t in
                                                               ([av["commentaire"]] if isinstance(av.get("commentaire"), str) else av.get("commentaire", []))]},
         "mentions": {"titre": "Mentions", "blocs": [{"type": "texte", "texte": MENTION},
-                                                    {"type": "texte", "texte": "Valeur exprimée net vendeur, hors honoraires de négociation et frais d'acquisition."}]},
+                                                    {"type": "texte", "texte": "Valeur exprimée net vendeur, hors honoraires de négociation et frais d'acquisition."}]
+                     + ([{"type": "texte", "texte": appm_note}] if appm_note else [])},
     }
     try:  # étude de marché sourcée (marche.json), rubrique omise sans fichier
         note = M.charger(M.chemin(a.avis, a.sortie, av.get("marche")))

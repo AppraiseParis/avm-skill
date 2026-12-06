@@ -1,6 +1,6 @@
 ---
 name: avm
-description: Avis de valeur d'un appartement ou d'une maison en France, pour agents immobiliers, mandataires et agences. À partir des pièces et des notes de visite, cherche les ventes comparables (DVF), applique un barème YAML de plus-values et moins-values, propose une fourchette et un prix de présentation, puis produit un avis de valeur PDF ou Excel aux couleurs de l'agence, à télécharger ou à envoyer par e-mail au vendeur.
+description: Avis de valeur d'un appartement ou d'une maison en France, pour agents immobiliers, mandataires et agences. À partir des pièces et des notes de visite, cherche les ventes comparables (DVF), calcule avec le moteur de l'application Expertisia à partir de réponses à des questions fermées, propose une fourchette et un prix de présentation, puis produit un avis de valeur PDF ou Excel aux couleurs de l'agence, à télécharger ou à envoyer par e-mail au vendeur.
 ---
 
 # AVM, avis de valeur pour agences et mandataires
@@ -21,13 +21,41 @@ rédigez le commentaire et mettez en forme.
 
 ### 1. Rassembler les informations
 Depuis les pièces (annonce, DPE, titre, plans, photos) et les notes de visite de l'agent,
-relevez : adresse, type, surface, pièces, étage et ascenseur, état, vue, DPE, extérieurs
-(balcon, terrasse, jardin avec surfaces), cave, parking. Pour la lecture des pièces, voir
+relevez : adresse, type, surface, pièces, étage et ascenseur, état, DPE, extérieurs
+(balcon, terrasse, jardin avec surfaces), cave, parking, année de construction, travaux chiffrés. Pour la lecture des pièces, voir
 `references/fiche-lecture.yaml`.
 
 ### 2. Poser les questions manquantes
-En une seule fois, avec les options du barème (`bareme/bareme.yaml`, champ `question`) :
-état, vue, ascenseur, extérieurs. Demandez aussi à l'agent ses points forts et points
+Le calcul est celui du moteur de l'application Expertisia, le même que le skill Expertisia. Posez
+les questions **fermées** en une seule fois ; l'agent choisit une réponse, écrite telle quelle dans
+`bien` :
+
+| Clé | Question | Réponses |
+|---|---|---|
+| `etage`, `etages_total`, `ascenseur` | Étage, nombre d'étages, ascenseur ? | nombres ; true ou false |
+| `etat` | État intérieur ? | neuf, tresbon, bon, moyen, renover, lourd |
+| `dpe` | Étiquette DPE ? | A à G |
+| `luminosite` | Luminosité ? | faible, moyenne, bonne, excellente |
+| `bruit` | Bruit ? | calme, modere, fort |
+| `vis_a_vis` | Vis-à-vis ? | aucun, modere, fort |
+| `vue` | Vue ? | standard, degagee, exceptionnelle |
+| `exposition` | Exposition ? | nord, est, sud, traversant |
+| `cote` | Côté rue ou cour ? | rue, cour, mixte |
+| `standing` | Standing de l'immeuble ? | faible, standard, bon, luxe |
+| `parties_communes` | État des parties communes ? | degrade, moyen, bon, excellent |
+| `qualite_rue`, `adresse_prime` | Qualité de la rue, adresse recherchée ? | devalorisee, standard, recherchee ; true ou false |
+| `hauteur` | Hauteur sous plafond ? | bas, standard, haut, treshaut |
+| `copro_fragile`, `gros_travaux_prevus` | Copropriété en difficulté, gros travaux votés ? | true ou false |
+| `annexes`, `cave`, `parking` | Extérieurs (catégorie et m²), cave, places de parking ? | balcon, terrasse, loggia, jardin ; true ou false ; 0, 1 ou 2 |
+| `piscine`, `terrain` (maison) | Piscine, surface du terrain ? | true ou false ; m² |
+| `annee_construction`, `travaux` | Année de construction, travaux à prévoir chiffrés (€) ? | nombres |
+| `occupation` | Libre ou loué ? | libre, loue |
+
+`environnement` (voie_ferree, boulevard, rue_calme, cour_jardin) est déduit des nuisances relevées
+à l'adresse ; l'agent peut le fixer. Chaque réponse place le curseur de la grille à la valeur que
+propose l'application. L'agent ne règle pas de pourcentage : `decotes` ou `ajustements` dans l'avis
+est refusé (le réglage fin est celui de l'expert, dans Expertisia), et une réponse hors de la liste
+aussi, avec les réponses admises. Demandez aussi à l'agent ses points forts et points
 d'attention, et le nom du vendeur à faire figurer.
 
 ### 3. Calculer
@@ -50,11 +78,13 @@ sa source, dans la rubrique « Le quartier en données publiques ». Un service 
 à l'agent, qui le confirme. `--hors-ligne` retire ces données et la carte.
 
 ### 4. Choisir les comparables
-Le script retient les 8 à 12 ventes les plus semblables, avec un score et la raison du choix
-(`sortie/comparables.json`, et l'affichage de `immo_commun.selection.presenter`). Montrez-les à
-l'agent. Vous pouvez proposer d'écarter une vente pour un motif factuel (doublon, lot atypique) ;
-jamais pour rapprocher la valeur d'un prix souhaité. L'agent décide :
-`"comparables_choix": {"exclure": {"<id_mutation>": "motif"}, "inclure": [...]}`, puis relancez.
+Le moteur de l'application retient les 12 ventes les plus pertinentes à 1 km sur deux ans, le
+quartier (IRIS) avant la distance (`sortie/comparables.json` : retenues et écartées, avec leur
+score). Montrez-les à l'agent. Vous pouvez proposer d'écarter une vente pour un motif factuel
+(doublon, lot atypique) ; jamais pour rapprocher la valeur d'un prix souhaité. L'agent décide :
+`"comparables_choix": {"exclure": {"<id_mutation>": "motif"}, "inclure": {"<id_mutation>": "motif"}}`
+(l'identifiant est celui de `comparables.json`), puis relancez : les ventes déjà interrogées
+resservent, la vente écartée sort sans remplaçante.
 
 ### 5. Étude de marché
 Si vous avez une recherche web, rédigez une note sur la commune ou le quartier du bien (note courte pour le vendeur : tendance des prix du secteur, délais de vente, niveau de négociation, sur un ton d'agence).
@@ -73,8 +103,8 @@ commande, `python -m immo_commun.marche --skill avm --commune "…"` le fait si 
 
 ### 6. Présenter et ajuster
 Rendez compte en trois lignes : valeur et fourchette, prix de présentation, nombre de ventes.
-L'agent peut corriger un coefficient dans sa plage : `"ajustements": {"vue": 1.08}` dans le
-bien, ou au-delà avec une justification. Relancez le script après chaque changement.
+Si l'agent n'est pas d'accord, il change une réponse (« la luminosité est bonne, pas moyenne ») :
+relancez le script après chaque changement. Il ne règle pas de coefficient.
 
 Rédigez ensuite `commentaire` (trois à cinq phrases, ton de l'agence, sans superlatif creux),
 faites-le valider, relancez.
@@ -100,10 +130,12 @@ Proposez le téléchargement. Pour l'envoi par e-mail au vendeur, suivez `refere
 brouillon montré d'abord, envoi seulement sur accord explicite, adresse tapée par l'agent.
 
 ## Barème de l'agence
-Copiez les critères à changer dans `bareme/mon-bareme.yaml` : il est fusionné par-dessus le
+Le barème YAML ne sert qu'à l'ancien calcul : `"moteur": "skill"` dans l'avis, ou de lui-même
+quand il y a moins de trois ventes à 1 km (le script le signale). Pour cet ancien calcul,
+copiez les critères à changer dans `bareme/mon-bareme.yaml` : il est fusionné par-dessus le
 barème livré. Vérifiez-le avec `python -m immo_commun.bareme verifier ../bareme/mon-bareme.yaml`
 depuis `scripts/`.
 
 ## Limites
-Logements seulement. Le script vérifie le type : studio, duplex, triplex, loft et souplex sont des appartements (loft et souplex marqués atypiques), pavillon et villa des maisons ; tout autre type est refusé avec le message « type non couvert par cette version ». DVF ne couvre ni l'Alsace-Moselle ni Mayotte. Le prix de présentation
+Logements seulement. Le moteur est celui de l'application : avec les mêmes réponses, l'avis donne la valeur vénale du skill Expertisia, arrondie au millier. Le script vérifie le type : studio, duplex, triplex, loft et souplex sont des appartements (loft et souplex marqués atypiques), pavillon et villa des maisons ; tout autre type est refusé avec le message « type non couvert par cette version ». DVF ne couvre ni l'Alsace-Moselle ni Mayotte. Le prix de présentation
 applique la marge de négociation moyenne du secteur : l'agent reste juge de la stratégie.
