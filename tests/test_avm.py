@@ -120,12 +120,49 @@ class TestMoteurApplication(unittest.TestCase):
         r = calculer_expertise(json.loads(json.dumps(entree)), now)
         self.assertEqual(appliquer_grille(entree, r, now)["valeurFinale"], d["attendu"]["valeur_finale"])
 
-    def test_valeur_arrondie_de_celle_du_moteur(self):
+    def test_valeur_et_fourchette_de_l_application(self):
+        """Valeur, fourchette (± 8 %) et indice de fiabilité sont ceux du moteur, sans arrondi ni barème."""
         r = lancer({"bruit": "fort"})
-        self.assertEqual(r["moteur"], "application")
-        self.assertEqual(r["valeur"], round(r["valeur_moteur"] / 1000) * 1000)
-        self.assertEqual(r["fourchette"], [round(r["valeur"] * 0.92, -3), round(r["valeur"] * 1.08, -3)])
-        self.assertLess(r["valeur"], lancer({"bruit": "calme"})["valeur"])
+        ra = r["moteur_application"]["resultat"]
+        v = r["valeur"]
+        self.assertEqual(r["fourchette"], [round(v * 0.92), round(v * 1.08)])
+        self.assertEqual(r["fiabilite"], ra["scoreFiabilite"])
+        self.assertNotIn("moteur", r)
+        self.assertLess(v, lancer({"bruit": "calme"})["valeur"])
+
+    def test_rien_de_l_ancien_calcul(self):
+        self.assertFalse(os.path.exists(os.path.join(SKILL, "bareme")))
+        r = lancer({}, refus=True, moteur="skill")   # l'ancienne option ne change plus rien
+        self.assertEqual(r.returncode, 0, r.stderr)
+
+    def test_marge_de_negociation_de_l_application(self):
+        """Prix de présentation : marge de l'application selon la tension du marché (3,2 / 5,4 / 8 %)."""
+        r = lancer({})
+        self.assertIn(r["marge_negociation"], (0.032, 0.054, 0.080))
+        self.assertEqual(r["prix_presentation"], round(r["valeur"] / (1 - r["marge_negociation"]) / 5000) * 5000)
+
+    def test_sans_vente_le_calcul_s_arrete(self):
+        """Moins de trois ventes : l'application ne se rabat sur aucun barème, le skill non plus."""
+        r = lancer({}, refus=True, dvf_csv=[])
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn("Calcul arrêté", r.stderr)
+
+    def test_hors_paris_route_cerema(self):
+        """Hors de Paris, les ventes suivent la route du Cerema (rayons croissants), comme l'application."""
+        import csv
+        tmp = tempfile.mkdtemp()
+        with open(fabriquer(os.path.join(tmp, "dvf.csv")), encoding="utf-8") as f:
+            rows = list(csv.DictReader(f))
+        for x in rows:
+            x.update(latitude=f"{float(x['latitude']) - 3.1:.6f}", code_commune="69383", code_postal="69003")
+        dst = os.path.join(tmp, "lyon.csv")
+        with open(dst, "w", encoding="utf-8", newline="") as f:
+            w = csv.DictWriter(f, fieldnames=list(rows[0]))
+            w.writeheader()
+            w.writerows(rows)
+        r = lancer({"adresse": "1 rue de Test, 69003 Lyon", "lat": LAT - 3.1, "code_commune": "69383"}, dvf_csv=[dst])
+        self.assertEqual((r["ventes_source"]["route"], r["ventes_source"]["rayon"]), ("cerema", 1))
+        self.assertEqual(r["rayon_m"], 1000)
 
     def test_pas_de_reglage_libre(self):
         r = lancer({}, refus=True, decotes={"bruit": {"valeur": -0.02, "justification": "x"}})

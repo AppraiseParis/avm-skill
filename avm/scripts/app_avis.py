@@ -43,29 +43,8 @@ INDEPENDANCE = ("L'évaluateur déclare avoir conduit la présente mission en to
 
 
 def fiabilite(res, visite):
-    """Même barème que le skill Expertisia (expertise.fiabilite), sans les pièces lues."""
-    pts, det = 40, []
-    n = res["stats"]["n"]
-    if n >= 15:
-        pts += 20; det.append(f"+20 : {n} ventes comparables")
-    elif n >= 8:
-        pts += 12; det.append(f"+12 : {n} ventes comparables")
-    else:
-        pts += 4; det.append(f"+4 : seulement {n} ventes comparables")
-    d = res.get("dispersion")
-    if d is not None and d < 0.20:
-        pts += 10; det.append(f"+10 : ventes homogènes (écart interquartile {d:.0%} de la médiane)")
-    elif d is not None:
-        det.append(f"+0 : ventes dispersées (écart interquartile {d:.0%})")
-    if (res.get("rayon_m") or 9999) <= 500:
-        pts += 10; det.append(f"+10 : ventes à moins de {res['rayon_m']} m")
-    else:
-        det.append(f"+0 : rayon élargi à {res.get('rayon_m')} m")
-    if visite == "interieure":
-        pts += 15; det.append("+15 : visite intérieure complète")
-    else:
-        det.append("+0 : pas de visite intérieure complète")
-    return min(100, pts), det
+    """Indice de fiabilité calculé par le moteur de l'application (scoreFiabilite, fiabiliteDetails)."""
+    return res.get("fiabilite"), list(res.get("fiabilite_detail") or [])
 
 
 def construire(av, bien, res, valeur, bas, haut, date_valeur, pub, mention):
@@ -166,7 +145,7 @@ def construire(av, bien, res, valeur, bas, haut, date_valeur, pub, mention):
     S["attestation_independance"] = {"certif": CERTIF, "independance": INDEPENDANCE, "visiteur": av.get("visiteur"),
                                      "visite": vis in ("interieure", "partielle", "exterieure"),
                                      "date_visite": date_longue(av["date_visite"]) if av.get("date_visite") else None,
-                                     "outils": "Calcul déterministe (barème, comparables DVF) ; aucune valeur proposée par une IA",
+                                     "outils": "Moteur de calcul de l'application Expertisia (comparables DVF, grille de curseurs) ; aucune valeur proposée par une IA",
                                      "date": dt.date.today().strftime("%d/%m/%Y")}
 
     sources = ["DVF (DGFiP, Cerema)"]
