@@ -10,7 +10,7 @@ Entrée : avis.json (voir exemples/avis-exemple.json). Sorties dans --sortie :
   rapport.json      contenu de l'avis, à mettre en forme avec immo_commun.rapport
 
 Les nombres sortent du moteur de l'application Expertisia (copie dans moteur_app/), sans autre calcul.
-Les nombres sortent d'ici. Le modèle de langage rédige les commentaires qualitatifs, jamais un prix.
+Le modèle de langage rédige les commentaires qualitatifs, jamais un prix.
 """
 import argparse
 import datetime as dt

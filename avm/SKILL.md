@@ -66,8 +66,9 @@ pip install -r requirements.txt
 python scripts/avis.py avis.json --sortie sortie/
 ```
 
-Les ventes DVF ne sont pas téléchargées : le script interroge l'API de data.gouv.fr autour du
-bien. **Sans accès réseau** (ChatGPT) : récupérez les ventes avec le MCP public de data.gouv.fr,
+Les ventes DVF ne sont pas téléchargées : dans Paris, le script interroge l'API de data.gouv.fr
+autour du bien ; ailleurs, l'API DVF du Cerema. Les réponses restent dans `sortie/` et resservent
+à la relance. **Sans accès réseau** (ChatGPT) : récupérez les ventes avec le MCP public de data.gouv.fr,
 enregistrez les réponses dans des fichiers et ajoutez `"dvf_fichiers": [...]` ainsi que `lat`,
 `lon`, `code_commune` dans `bien`. La marche à suivre est dans `references/dvf.md`.
 
@@ -79,7 +80,8 @@ sa source, dans la rubrique « Le quartier en données publiques ». Un service 
 
 ### 4. Choisir les comparables
 Le moteur de l'application retient les 12 ventes les plus pertinentes à 1 km sur deux ans, le
-quartier (IRIS) avant la distance (`sortie/comparables.json` : retenues et écartées, avec leur
+quartier (IRIS) avant la distance ; hors de Paris, par l'API DVF du Cerema, le rayon s'élargit à 2
+puis 5 km, puis à la commune (`sortie/comparables.json` : retenues et écartées, avec leur
 score). Montrez-les à l'agent. Vous pouvez proposer d'écarter une vente pour un motif factuel
 (doublon, lot atypique) ; jamais pour rapprocher la valeur d'un prix souhaité. L'agent décide :
 `"comparables_choix": {"exclure": {"<id_mutation>": "motif"}, "inclure": {"<id_mutation>": "motif"}}`
@@ -113,8 +115,8 @@ faites-le valider, relancez.
 Le rapport prend l'identité du profil enregistré (`~/.config/immo-skills/marque.yaml`), sans
 `--marque`. S'il n'existe pas, demandez une seule fois si l'utilisateur veut personnaliser ses rapports,
 selon le parcours de `references/profil.md` (oui : créer le profil ; non : thème par défaut,
-question notée dans `~/.config/immo-skills/etat.yaml` et rappel d'une ligne à la livraison). Le thème du
-PDF est celui de l'application Renta ; la marque s'applique par-dessus.
+question notée dans `~/.config/immo-skills/etat.yaml` et rappel d'une ligne à la livraison). La marque
+s'applique par-dessus la mise en page de l'avis exporté par l'application.
 Si l'agent fournit un de ses avis de valeur, suivez aussi `references/reproduire-un-modele.md`
 pour écrire `modeles/mon-modele.yaml` (rubriques, intitulés, mentions).
 
@@ -129,13 +131,13 @@ Le script dit quel moteur a produit le PDF ; « reportlab » signifie une mise e
 Proposez le téléchargement. Pour l'envoi par e-mail au vendeur, suivez `references/envoi.md` :
 brouillon montré d'abord, envoi seulement sur accord explicite, adresse tapée par l'agent.
 
-## Barème de l'agence
-Le barème YAML ne sert qu'à l'ancien calcul : `"moteur": "skill"` dans l'avis, ou de lui-même
-quand il y a moins de trois ventes à 1 km (le script le signale). Pour cet ancien calcul,
-copiez les critères à changer dans `bareme/mon-bareme.yaml` : il est fusionné par-dessus le
-barème livré. Vérifiez-le avec `python -m immo_commun.bareme verifier ../bareme/mon-bareme.yaml`
-depuis `scripts/`.
+## Pas de barème propre
+Il n'y a pas de barème du skill à modifier : critères, curseurs, pondération et fourchette sont
+ceux du moteur de l'application. Avec moins de trois ventes, le moteur passe à la médiane DVF de
+la commune, comme l'application ; sans aucune donnée de prix, le script s'arrête (« Calcul
+arrêté ») : dites-le à l'agent, ne donnez pas de chiffre. Ce qui sépare encore le skill de
+l'application est dans `ECARTS-APPLICATION.md`.
 
 ## Limites
-Logements seulement. Le moteur est celui de l'application : avec les mêmes réponses, l'avis donne la valeur vénale du skill Expertisia, arrondie au millier. Le script vérifie le type : studio, duplex, triplex, loft et souplex sont des appartements (loft et souplex marqués atypiques), pavillon et villa des maisons ; tout autre type est refusé avec le message « type non couvert par cette version ». DVF ne couvre ni l'Alsace-Moselle ni Mayotte. Le prix de présentation
+Logements seulement. Le moteur est celui de l'application : avec les mêmes réponses, l'avis donne la valeur vénale du skill Expertisia, à l'euro. Le script vérifie le type : studio, duplex, triplex, loft et souplex sont des appartements (loft et souplex marqués atypiques), pavillon et villa des maisons ; tout autre type est refusé avec le message « type non couvert par cette version ». DVF ne couvre ni l'Alsace-Moselle ni Mayotte. Le prix de présentation
 applique la marge de négociation moyenne du secteur : l'agent reste juge de la stratégie.
