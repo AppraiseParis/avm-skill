@@ -1,7 +1,12 @@
 {
   "reference": "AV-2026-014",
   "date": "2026-12-01",
-  "client": {"nom": "M. et Mme Exemple"},
+  "client": {
+    "nom": "M. et Mme Exemple"
+  },
+  "finalite": "vente",
+  "visite": "interieure",
+  "date_visite": "2026-11-28",
   "bien": {
     "adresse": "10 rue Oberkampf, 75011 Paris",
     "type": "appartement",
@@ -12,11 +17,32 @@
     "ascenseur": true,
     "etat": "bon",
     "vue": "degagee",
+    "vis_a_vis": "aucun",
+    "cote": "rue",
+    "bruit": "modere",
+    "luminosite": "bonne",
+    "exposition": "traversant",
+    "standing": "standard",
+    "parties_communes": "bon",
     "dpe": "D",
-    "annexes": [{"categorie": "balcon", "surface": 4}],
-    "cave": 1
+    "annexes": [
+      {
+        "categorie": "balcon",
+        "surface": 4
+      }
+    ],
+    "cave": 1,
+    "occupation": "libre",
+    "parking": 0
   },
-  "points_forts": ["Séjour traversant", "Balcon exposé sud-ouest", "Proche métro Filles du Calvaire"],
-  "points_attention": ["Cuisine à rafraîchir", "Charges de copropriété élevées"],
+  "points_forts": [
+    "Séjour traversant",
+    "Balcon exposé sud-ouest",
+    "Proche métro Filles du Calvaire"
+  ],
+  "points_attention": [
+    "Cuisine à rafraîchir",
+    "Charges de copropriété élevées"
+  ],
   "commentaire": "Appartement familial bien placé, dans un immeuble entretenu. Le marché du quartier reste actif ; une mise en vente au prix conseillé devrait susciter des visites rapidement."
 }

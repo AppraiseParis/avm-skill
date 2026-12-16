@@ -2,7 +2,7 @@
 
 # AVM
 
-AVM prépare l'avis de valeur d'un appartement ou d'une maison à partir des ventes DVF du quartier et d'un barème que l'agence règle elle-même.
+AVM prépare l'avis de valeur d'un appartement ou d'une maison à partir des ventes DVF du quartier, avec le moteur de calcul de l'application Expertisia et des réponses à des questions fermées.
 
 > Avant usage, lisez [l'avertissement](AVERTISSEMENT.md).
 
@@ -10,15 +10,35 @@ AVM prépare l'avis de valeur d'un appartement ou d'une maison à partir des ven
 
 Les agents immobiliers, les mandataires et les agences, pour estimer un bien avant le mandat. L'avis n'est pas une expertise, et il le dit.
 
-## Ce que vous pouvez en faire
+## Ce que fait le skill
 
-- Partir des notes de visite et des pièces dont vous disposez.
-- Retrouver les ventes comparables du secteur dans DVF, avec le motif de chaque choix.
-- Appliquer un barème de plus-values et moins-values : état, étage, ascenseur, vue, DPE, extérieurs, stationnement.
-- Obtenir une valeur, une fourchette et un prix de présentation qui tient compte de la marge de négociation du secteur.
-- Produire l'avis en PDF ou en Excel aux couleurs de l'agence, avec ses mentions légales, et l'envoyer au vendeur après relecture.
+**Les biens.** Appartements et maisons. Studio, duplex, triplex, loft et souplex comptent comme appartements (loft et souplex sont marqués atypiques), pavillon et villa comme maisons. Tout autre type est refusé avec le message « type non couvert par cette version » ; il relève du skill Expertisia. L'avis porte sur la pleine propriété : ni démembrement, ni viager.
 
-## Installation
+**Le calcul.** C'est le moteur de l'application Expertisia 2.26.1, recopié en Python dans `avm/scripts/moteur_app/`, le même que celui du skill Expertisia. Avec les mêmes réponses, l'avis donne la même valeur que l'application, à l'euro. Il n'y a pas d'autre calcul dans le skill.
+
+**Les méthodes et leur pondération.** La comparaison directe est la méthode principale. Pour un appartement, la pondération suit l'occupation, comme dans l'application : libre, comparaison seule ; loué au marché, 60 % comparaison et 40 % capitalisation ; loué sous le marché (loyer sous 90 % du marché), 50/50 ; loué très sous le marché (sous 75 %), 40/60. Pour une maison libre, comparaison seule, le coût de remplacement servant de contrôle quand il y a moins de trois ventes. Un écart de plus de 20 % entre deux méthodes est signalé.
+
+**Les critères et les curseurs.** L'agent répond à des questions fermées : étage, ascenseur, état, DPE, luminosité, bruit, vis-à-vis, vue, exposition, côté rue ou cour, standing, parties communes, qualité de la rue, adresse recherchée, hauteur sous plafond, copropriété en difficulté, gros travaux votés, extérieurs, cave, parking, piscine, terrain, année de construction, travaux chiffrés, occupation. Chaque réponse place le curseur de la grille de l'application à sa valeur pré-remplie. La grille est celle de l'application : commercialité (étage, bruit, vis-à-vis, luminosité, vue, plan, standing, exposition, typologie, localisation), coûts objectivables (état du bien, état de l'immeuble, DPE, copropriété), droit et risque (occupation, risque juridique, risques techniques, liquidité). Les facteurs corrélés ne se cumulent pas en entier, et la commercialité est bornée à −45 % et +30 %. L'environnement sonore est déduit des nuisances relevées autour de l'adresse. L'agent ne règle aucun pourcentage : le réglage fin est celui de l'expert, dans Expertisia.
+
+**Le choix des comparables.** Ceux de l'application : ventes à 1 km sur deux ans, surface de 55 à 145 % de celle du bien, puis les 12 plus pertinentes, le quartier IRIS passant avant la distance. Dans Paris, les ventes viennent des fichiers DVF publics du carré de 1 km ; ailleurs, de l'API DVF du Cerema, avec des rayons croissants (1, 2 puis 5 km, puis la commune) jusqu'à trouver assez de ventes. L'agent peut écarter ou réintégrer une vente par son identifiant. Avec moins de trois ventes, le moteur passe à la médiane DVF de la commune, comme l'application ; sans aucune donnée de prix, le calcul s'arrête et le dit.
+
+**Le résultat.** Une valeur, une fourchette de ± 8 % (± 15 % pour un bien atypique), le prix au m², un indice de fiabilité sur 100 et un prix de présentation. Ce prix ajoute à la valeur la marge de négociation de l'application selon la tension du marché : 3,2 % en marché tendu, 5,4 % en marché moyen, 8 % en marché détendu.
+
+**Les données publiques.** Autour du bien : taxe foncière, DPE publié à l'adresse (prérempli s'il manque), encadrement des loyers, argiles, bruit des routes et voies ferrées, antennes, ventes de la commune, population, zone tendue. Chaque donnée porte sa source et sa date ; un service muet est écrit « indisponible ».
+
+**La lecture des pièces.** Annonce, DPE, titre, plans, notes de visite : l'assistant relève les champs de `avm/references/fiche-lecture.yaml`, chacun avec son document, sa page et sa citation. Il ne propose jamais de prix.
+
+**L'étude de marché.** Si l'assistant a une recherche web, une note sur le marché local (tendance, délais de vente, négociation) s'ajoute à l'avis. Chaque chiffre renvoie à une source nommée et datée. La note n'entre pas dans le calcul.
+
+**Le rapport.** Un PDF au format de l'avis de valeur exporté par l'application Expertisia, et un fichier Excel, avec une carte des ventes retenues sur le Plan IGN.
+
+**Le profil et la personnalisation.** Nom, coordonnées, numéros, assurance, logo, couleurs et signataire de l'agence, enregistrés une fois et repris à chaque avis. Un modèle d'avis de l'agence peut servir de trame (rubriques, intitulés, mentions).
+
+**L'envoi.** Par e-mail au vendeur, depuis un connecteur de messagerie ou votre serveur SMTP, seulement après votre accord.
+
+## Mode d'emploi
+
+### 1. Installer le skill
 
 **En une ligne de commande** (macOS, Linux), dans `~/.claude/skills/` :
 
@@ -41,7 +61,39 @@ Aucun compte GitHub n'est nécessaire. Relancer la même commande met le skill �
 /plugin install avm@immo-skills
 ```
 
-**Claude (application web ou de bureau) et ChatGPT.** Ces plateformes n'ont pas d'installation en une commande. Téléchargez `avm.zip` dans la dernière [release](https://github.com/AppraiseParis/avm-skill/releases) (ou produisez-le avec `bash outils/empaqueter.sh`), puis ajoutez-le dans Réglages, Capacités, Skills. ChatGPT lit le même format `SKILL.md` et importe le même `.zip`.
+**Claude (application web ou de bureau) et ChatGPT.** Téléchargez `avm.zip` dans la dernière [release](https://github.com/AppraiseParis/avm-skill/releases), ou produisez-le avec `bash outils/empaqueter.sh`, puis ajoutez-le dans Réglages, Capacités, Skills. ChatGPT lit le même format et importe le même `.zip`. ChatGPT n'a pas d'accès à internet pour les scripts : ajoutez-y le connecteur public de data.gouv.fr (`https://mcp.data.gouv.fr/mcp`) pour les ventes DVF (voir `avm/references/dvf.md`).
+
+### 2. Faire une première demande
+
+Écrivez simplement ce que vous voulez, avec ce que vous savez du bien. Par exemple :
+
+> Prépare un avis de valeur pour un 3 pièces de 62 m² au 10 rue Oberkampf à Paris 11e, 4e étage sur 6 avec ascenseur, bon état, DPE D, balcon de 4 m², vendu libre. Le vendeur est M. et Mme Exemple.
+
+Vous pouvez joindre l'annonce, le DPE, des plans, des photos ou vos notes de visite : l'assistant y relève ce qu'il faut, avec la page et la citation.
+
+### 3. Répondre aux questions
+
+L'assistant pose en une fois les questions fermées qui manquent, chacune avec ses réponses possibles. Par exemple : luminosité (faible, moyenne, bonne, excellente), bruit (calme, modéré, fort), vis-à-vis (aucun, modéré, fort), vue (standard, dégagée, exceptionnelle), exposition (nord, est, sud, traversant), état (neuf, très bon, bon, moyen, à rénover, rénovation lourde). Il demande aussi vos points forts et points d'attention, et le nom du vendeur. Une réponse hors de la liste est refusée, avec les réponses admises.
+
+### 4. Lire le résultat et ajuster
+
+L'assistant rend compte en trois lignes : valeur et fourchette, prix de présentation, nombre de ventes retenues. Il vous montre les ventes, avec leur note et leur carte. Pour changer le résultat, changez une réponse (« la luminosité est bonne, pas moyenne ») ou écartez une vente pour un motif factuel ; il relance le calcul. Il rédige ensuite le commentaire de l'agence et vous le fait valider.
+
+### 5. Accepter ou non la personnalisation
+
+Au premier avis, l'assistant vous demande si vous voulez personnaliser vos rapports. Si vous répondez oui, il vous demande le nom de l'agence, l'adresse, le téléphone, l'e-mail, le site, le SIRET, la carte professionnelle, l'assurance RCP, le logo, les couleurs et le signataire (tout est facultatif sauf le nom), et enregistre le profil dans `~/.config/immo-skills/marque.yaml`. Si vous répondez non, l'avis sort au thème par défaut et la question n'est plus reposée. Le profil sert aux trois skills.
+
+### 6. Récupérer le PDF ou l'Excel
+
+L'assistant produit `avis-de-valeur.pdf` et, si vous le demandez, `avis-de-valeur.xlsx`, et vous propose de les télécharger.
+
+### 7. Envoyer l'avis
+
+Demandez l'envoi au vendeur. L'assistant prépare un brouillon (destinataire que vous tapez, objet, message court), vous le montre, et n'envoie qu'après votre accord. En ligne de commande, l'envoi passe par votre serveur SMTP et ne part qu'avec l'option `--confirmer`.
+
+### 8. Modifier le profil ou le modèle
+
+Dites ce qui change : « change mon adresse », « voici mon nouveau logo », « mets le montant de la garantie ». Seul le champ concerné est modifié. Pour changer les rubriques, leur ordre ou les mentions, donnez un de vos avis de valeur à l'assistant : il en recopie la trame dans `avm/modeles/mon-modele.yaml`. Il n'y a pas de barème à modifier : les critères et leurs effets sont ceux de l'application.
 
 ## La famille de skills
 
@@ -57,27 +109,58 @@ Les trois s'installent d'un coup depuis [AppraiseParis/immo-skills](https://gith
 
 Anthony Aouate, expert immobilier, cabinet [Appraise Paris](https://www.appraiseparis.com). Pour le joindre, passez par le formulaire de contact du site.
 
-## En détail
+## Ce qui distingue l'avis d'Expertisia
 
-Avis de valeur d'un appartement ou d'une maison pour les agents immobiliers, les mandataires et les agences, à faire tourner dans Claude, ChatGPT ou en ligne de commande.
+C'est une version simplifiée d'Expertisia, sur le même moteur. L'agent répond à des questions fermées ; l'expert, dans Expertisia, règle lui-même le pourcentage de chaque curseur, choisit la méthode pour un bien loué et traite le démembrement. Avec les mêmes réponses, les deux donnent la même valeur. L'avis ajoute le prix de présentation et porte une mention qui précise qu'il ne s'agit pas d'une expertise.
 
-L'agent donne ses notes de visite et les pièces dont il dispose. Le skill cherche les ventes comparables dans DVF, applique un barème de plus-values et moins-values (état, étage, ascenseur, vue, DPE, extérieurs, cave, parking) et propose une valeur, une fourchette et un prix de présentation qui tient compte de la marge de négociation du secteur. L'avis sort en PDF ou en Excel aux couleurs de l'agence, avec ses mentions légales. On le télécharge ou on l'envoie au vendeur par e-mail, après relecture.
-
-C'est une version allégée d'Expertisia : pas de décotes d'appréciation, pas de capitalisation, pas de démembrement. L'avis porte une mention qui précise qu'il ne s'agit pas d'une expertise.
+Le moteur est vérifié par `tests/test_moteur_app.py` (cas de test de l'application) et `tests/test_avm.py` (le dossier du 10 rue Oberkampf, ventes et état figés, redonne la valeur de l'application à l'euro, 595 233 €). Ce qui sépare encore le skill de l'application, et pourquoi, est dans [avm/ECARTS-APPLICATION.md](avm/ECARTS-APPLICATION.md).
 
 ## Ce qui est dans le dossier
 
 | Fichier | Rôle |
 |---|---|
 | `SKILL.md` | le déroulé que suit l'assistant |
-| `bareme/bareme.yaml` | coefficients par critère avec plage, justification et source ; forfaits ; marge de négociation par zone |
+| `ECARTS-APPLICATION.md` | ce qui sépare encore le skill de l'application |
+| `scripts/avis.py` | le calcul de l'avis |
+| `scripts/moteur_app/` | moteur de l'application Expertisia, partagé avec le skill Expertisia |
 | `modeles/` | trame de l'avis et identité de l'agence (logo, couleurs, carte T, signataire) |
-| `references/` | champs à lire dans les pièces, reproduction d'un modèle d'avis, envoi par e-mail |
+| `references/` | champs à lire dans les pièces, profil, reproduction d'un modèle d'avis, envoi par e-mail, DVF sans réseau |
 | `exemples/avis-exemple.json` | un avis complet pour essayer |
 
-## Votre propre trame
+## Personnaliser le rapport
 
-Si l'agence a déjà un modèle d'avis de valeur, donnez-en un exemplaire au skill. Il en recopie les rubriques, les intitulés et les mentions dans `modeles/mon-modele.yaml`, et l'identité dans `modeles/ma-marque.yaml`.
+Le PDF reprend par défaut l'avis de valeur que l'application Expertisia exporte : même page de garde, mêmes rubriques, mêmes tableaux. Vous n'avez rien à régler pour l'obtenir. Deux fichiers permettent de le mettre à votre image : votre profil et le modèle.
+
+### Votre profil, enregistré une fois
+
+Votre nom, vos coordonnées, vos numéros (SIRET, carte professionnelle ou RSAC), votre assurance RCP, vos logos et votre signature vivent dans un seul fichier : `~/.config/immo-skills/marque.yaml`, c'est-à-dire le dossier `.config/immo-skills` de votre dossier personnel. Au premier rapport, le skill vous demande si vous voulez personnaliser vos rapports. Si vous répondez oui, il vous pose les questions et enregistre le profil. Si vous répondez non, il utilise le thème par défaut, ne vous reposera plus la question (il le note dans `~/.config/immo-skills/etat.yaml`) et vous rappelle d'une ligne que vous pouvez personnaliser à tout moment en le demandant. Une fois le profil créé, chaque avis le reprend sans rien redemander, et les trois skills (avm, expertisia, renta) partagent le même profil. Pour le changer, dites-le simplement : « change mon adresse », « voici mon nouveau logo ». Le patron du fichier est `avm/modeles/marque-exemple.yaml` (données fictives).
+
+### Couleurs, logo, police et style
+
+Dans ce même fichier :
+
+- `logo` : l'image de votre logo (PNG ou JPG) ;
+- `couleur_principale` et `couleur_secondaire` : vos couleurs, à la place de celles du thème (titres, fonds de tableau) ;
+- `police` : le nom d'une police installée sur votre ordinateur ;
+- `css` : une feuille de style à vous, appliquée après le thème, pour aller plus loin (marges, tailles, encadrés).
+
+Sans ces lignes, le thème par défaut s'applique tel quel.
+
+### Les rubriques et leur ordre
+
+Le fichier de modèle (`modeles/modele-defaut.yaml`) règle ce que contient l'avis : quelles rubriques, dans quel ordre, avec quels intitulés, et les textes qui reviennent à chaque fois (réserves, mentions). Copiez-le sous le nom `modeles/mon-modele.yaml` pour le modifier. Si l'agence a déjà un modèle d'avis de valeur, donnez-en un exemplaire au skill : il en recopie les rubriques, les intitulés et les mentions dans ce fichier.
+
+### Reprendre le style d'un de vos rapports
+
+À venir : vous donnerez au skill un PDF de vos rapports, et il en reprendra la mise en page (couleurs, polices, disposition) dans une feuille de style à votre nom.
+
+### Mise en page du PDF
+
+Par défaut, le PDF reproduit l'avis de valeur de l'application Expertisia : mêmes rubriques dans le même ordre, mêmes titres, mêmes tableaux. Les gabarits Jinja2 sont dans `avm/scripts/immo_commun/gabarits/`, une rubrique par fichier, et chacun cite la fonction de l'application qu'il recopie. Votre marque (`--marque`) remplace le nom de l'application : nom, logo, couleur des titres, police. L'option `--generique` revient à la mise en page du modèle (`--modele`).
+
+### Ce qu'il faut pour le PDF
+
+Le PDF est produit à partir d'une page HTML. Le moteur utilisé est WeasyPrint, installé par `requirements.txt` ; sur Mac, il a besoin de la bibliothèque Pango (`brew install pango`), et sur Linux des paquets Pango habituels. À défaut, le skill se sert de Chrome ou Chromium s'il en trouve un sur l'ordinateur (la variable `IMMO_CHROME` peut indiquer son chemin). Sans aucun des deux, il produit une version plus simple de la mise en page avec reportlab, et le dit. L'option `--html fichier.html` garde aussi la page HTML, qui s'ouvre dans un navigateur.
 
 ## Envoi par e-mail
 
@@ -101,29 +184,17 @@ La lecture automatique des pièces en ligne de commande demande une clé d'API, 
 
 ## Choix des comparables
 
-Les ventes du quartier se comptent souvent par centaines. Le skill n'en garde que les 8 à 12 ventes les plus semblables au bien :
-
-1. Il écarte celles qui ne se comparent pas : vente de plus de 24 mois, surface hors de ± 15 %,
-   écart de plus d'une pièce, vente avec cave ou parking quand le bien n'en a pas, prix au m²
-   aberrant. En zone peu dense, les seuils passent à 36 mois et ± 30 %.
-2. Il note les autres de 0 à 100 selon la distance, la date, l'écart de surface, les pièces, et
-   l'étage quand il est connu (DVF ne le donne pas).
-3. Il garde les meilleures notes. S'il en manque, il élargit le rayon, puis l'ancienneté, puis la
-   surface, et l'écrit.
-
-Poids et seuils sont dans le barème, sous `selection:`, chacun avec sa justification. Le même
-dossier donne toujours la même sélection. L'avis montre les ventes retenues sur une carte numérotée, avec leur score et la raison de leur choix. `comparables.json` garde aussi chaque vente proche écartée et son motif.
+Les ventes sont celles que retient l'application : 1 km, deux ans, surface de 55 à 145 % de celle du bien, puis les 12 plus pertinentes, le quartier IRIS avant la distance. Hors de Paris, le rayon s'élargit à 2 puis 5 km, puis à la commune, et l'avis le dit. Le même dossier donne toujours la même sélection : les ventes lues sont gardées dans la sortie (`dvf-application.json`, `cerema.json`) et relues à chaque relance. L'avis montre les ventes retenues sur une carte numérotée ; `comparables.json` garde aussi les ventes écartées et leur motif.
 
 L'agent peut écarter ou imposer une vente par son identifiant de mutation :
 
 ```json
 "comparables_choix": {
   "exclure": {"2025-1382686": "vente entre apparentés, acte consulté"},
-  "inclure": {"2026-607766": "même immeuble, même étage"},
-  "nombre": [10, 15]
+  "inclure": {"2026-607766": "même immeuble, même étage"}
 }
 ```
-Le motif est facultatif, mais il figure au dossier s'il est donné.
+Le motif est facultatif, mais il figure au dossier s'il est donné. Une vente écartée sort sans remplaçante, comme dans l'application.
 
 ## Étude de marché
 
@@ -222,14 +293,15 @@ n'affirmons pas que les données restent en Europe.
 - Moteur de calcul déterministe. L'IA lit et met en forme ; elle ne donne jamais de valeur. Le même dossier donne toujours le même résultat.
 - Comparables choisis par un score documenté, pas par l'IA : on sait pourquoi chaque vente est retenue ou écartée.
 - Chaque information lue porte son document et sa page. Une citation introuvable dans la pièce est marquée « non vérifiée », jamais effacée.
-- Barème YAML séparé du code, chaque coefficient avec sa plage et sa justification : il se relit et s'adapte sans programmer.
+- Même moteur qu'Expertisia et que l'application : un même bien, décrit de la même façon, a la même valeur vénale partout.
+- Questions fermées plutôt que pourcentages libres : l'avis reste rapide et constant d'un agent à l'autre.
 - Cartes sur la Géoplateforme de l'IGN, sans clé ni inscription : le PDF les embarque et ne dépend plus d'aucun service une fois produit.
 - Export PDF et Excel, sans interface graphique : le skill tourne dans un assistant ou en ligne de commande, sans serveur à maintenir.
 - Aucun e-mail ne part sans confirmation de l'utilisateur, qui tape lui-même l'adresse.
 
 ## Le socle commun
 
-`avm/scripts/immo_commun/` est partagé par les trois skills (Renta, AVM, Expertisia) et recopié à l'identique dans chacun pour qu'ils s'installent seuls. Il contient l'interrogation des ventes DVF, le géocodage, le chargement du barème YAML, la consigne de lecture des pièces, l'export PDF et Excel et l'envoi par e-mail. Il porte aussi le choix des comparables (`selection.py`) l'étude de marché (`marche.py`) et les données publiques (`donnees.py`). Sa version est dans `immo_commun/VERSION`. Une correction faite ici doit être reportée dans les deux autres dépôts.
+`avm/scripts/immo_commun/` est partagé par les trois skills (Renta, AVM, Expertisia) et recopié à l'identique dans chacun pour qu'ils s'installent seuls. Il contient l'interrogation des ventes DVF, le géocodage, la consigne de lecture des pièces, l'export PDF (thèmes `rapport_html.py` et `themes/`, polices sous licence OFL) et Excel et l'envoi par e-mail. Il porte aussi l'étude de marché (`marche.py`) et les données publiques (`donnees.py`). Sa version est dans `immo_commun/VERSION`. Une correction faite ici doit être reportée dans les deux autres dépôts. `avm/scripts/moteur_app/` suit la même règle avec le skill Expertisia.
 
 ## Tests
 
@@ -237,7 +309,7 @@ n'affirmons pas que les données restent en Europe.
 IMMO_SCRIPTS=avm/scripts python -m unittest discover -s tests
 ```
 
-Les tests tournent sur des ventes fictives et sans réseau. Ils passent aussi à chaque push (GitHub Actions).
+Les tests tournent sur des ventes fictives et sans réseau, plus le banc figé du 10 rue Oberkampf (`tests/moteur_app/`). Ils passent aussi à chaque push (GitHub Actions).
 
 ## Licence
 
