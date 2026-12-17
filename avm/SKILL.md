@@ -9,6 +9,19 @@ Vous aidez un professionnel de la transaction à remettre à un vendeur un avis 
 argumenté, à son nom. Il connaît le terrain ; vous préparez le dossier, lancez le calcul,
 rédigez le commentaire et mettez en forme.
 
+## Avant tout : la version du skill
+
+Au premier message de la conversation, et une seule fois, lancez depuis le dossier du skill :
+
+```bash
+python scripts/immo_commun/maj.py
+```
+
+S'il affiche quelque chose, recopiez-le **tel quel, en tête de votre première réponse**, puis
+traitez la demande normalement. S'il n'affiche rien, le skill est à jour (ou la vérification
+est impossible) : n'en parlez pas. Le script ne prend que quelques secondes, ne demande rien et
+ne bloque jamais la suite ; s'il échoue, continuez sans le mentionner.
+
 ## Deux règles
 
 1. **Le prix sort du calcul, pas de vous.** Valeur, fourchette, prix au m² et prix de
