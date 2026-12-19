@@ -101,6 +101,9 @@ score). Montrez-les à l'agent. Vous pouvez proposer d'écarter une vente pour u
 (l'identifiant est celui de `comparables.json`), puis relancez : les ventes déjà interrogées
 resservent, la vente écartée sort sans remplaçante.
 
+### Note de secteur renta.immo (facultative)
+Demandez une fois à l'agent s'il veut la note de secteur renta.immo : les critères de secteur de la notation de renta.immo (évolution de la population, âge, chômage, logements sociaux, logements vacants), calculés sur le recensement de l'INSEE. S'il la veut, ajoutez `"note_secteur": true` dans l'avis : la rubrique s'imprime. S'il veut aussi qu'elle nourrisse l'étude de marché, lancez la consigne avec `--note-secteur sortie/donnees_publiques.json` ; ses chiffres se citent alors comme données INSEE établies. Elle décrit le secteur et n'entre jamais dans la valeur : ne la présentez pas comme un ajustement.
+
 ### 5. Étude de marché
 Si vous avez une recherche web, rédigez une note sur la commune ou le quartier du bien (note courte pour le vendeur : tendance des prix du secteur, délais de vente, niveau de négociation, sur un ton d'agence).
 Commencez par `marche/sources.yaml` : il liste les sources à lire d'abord, par thème, portée,
