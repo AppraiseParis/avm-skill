@@ -24,7 +24,7 @@ Les agents immobiliers, les mandataires et les agences, pour estimer un bien ava
 
 **Le résultat.** Une valeur, une fourchette de ± 8 % (± 15 % pour un bien atypique), le prix au m², un indice de fiabilité sur 100 et un prix de présentation. Ce prix ajoute à la valeur la marge de négociation de l'application selon la tension du marché : 3,2 % en marché tendu, 5,4 % en marché moyen, 8 % en marché détendu.
 
-**Les données publiques.** Autour du bien : taxe foncière, DPE publié à l'adresse (prérempli s'il manque), encadrement des loyers, argiles, bruit des routes et voies ferrées, antennes, ventes de la commune, population, zone tendue. Chaque donnée porte sa source et sa date ; un service muet est écrit « indisponible ».
+**Les données publiques.** Autour du bien : taxe foncière, DPE publié à l'adresse (prérempli s'il manque), encadrement des loyers, argiles, bruit des routes et voies ferrées, antennes, ventes de la commune, population et son âge (dynamique démographique), zone tendue. Chaque donnée porte sa source et sa date ; un service muet est écrit « indisponible ».
 
 **La lecture des pièces.** Annonce, DPE, titre, plans, notes de visite : l'assistant relève les champs de `avm/references/fiche-lecture.yaml`, chacun avec son document, sa page et sa citation. Il ne propose jamais de prix.
 
@@ -104,6 +104,24 @@ Dites ce qui change : « change mon adresse », « voici mon nouveau logo », «
 | Expertisia | experts, notaires et fiscalistes | expertise en valeur vénale, onze types de biens | [AppraiseParis/expertisia-skill](https://github.com/AppraiseParis/expertisia-skill) |
 
 Les trois s'installent d'un coup depuis [AppraiseParis/immo-skills](https://github.com/AppraiseParis/immo-skills).
+
+## Ce que fait chaque skill
+
+| | Renta | AVM | Expertisia |
+|---|---|---|---|
+| Pour qui | particuliers investisseurs | agents et mandataires | experts, notaires, fiscalistes |
+| Question posée | l'investissement locatif est-il rentable ? | à quel prix mettre le bien en vente ? | quelle est la valeur vénale, défendable ? |
+| Biens | appartement, maison (immeuble lot par lot) | appartement, maison | onze types : logement, immeuble, terrain, commerce, bureaux, hôtel, exploitation, exception, rural, viager |
+| Calcul | rentabilité, crédit, fiscalité (4 régimes), revente, TRI, notation sur 100 | moteur de l'application Expertisia, réglages par questions fermées | moteur de l'application Expertisia, curseurs réglés par l'expert |
+| Méthodes de valeur | prix comparé aux ventes DVF du quartier | comparaison, capitalisation si loué | toutes celles de la Charte de l'expertise, pondérées |
+| Résultat | cash-flow, rendements, DSCR, scénarios, note | valeur, fourchette ± 8 %, prix de présentation, fiabilité | valeur vénale, fourchette, décotes justifiées, réserves |
+| Données publiques | taxe foncière, zone tendue, encadrement, loyers, DPE, vacance, population et dynamique démographique, ventes, IRL | taxe foncière, DPE, argiles, bruit, antennes, ventes, population et dynamique démographique, zone tendue, encadrement | les mêmes, plus PLU, risques, IRL |
+| Âge de la population | note : malus si plus de seniors que de jeunes | ligne de contexte | ligne de contexte |
+| Lecture des pièces | annonce | annonce, DPE, titre, plans, notes de visite | titre, diagnostics, bail, PV d'AG, plans, comptes ; extraits surlignés en annexe |
+| Rapport | PDF d'étude d'investissement + Excel | PDF d'avis de valeur + Excel | PDF de rapport d'expertise ou d'avis court + Excel |
+| Envoi par e-mail | oui, après accord | oui, au vendeur, après accord | oui, après accord |
+
+L'IA ne fixe jamais la valeur ni le loyer : elle lit les pièces et rédige, le calcul est déterministe.
 
 ## Auteur
 
@@ -238,6 +256,7 @@ Le script interroge aussi, autour du bien, des sources publiques en accès libre
 | Antennes de téléphonie à moins de 500 m | ANFR | contexte |
 | Ventes et prix médian de la commune | statistiques DVF (data.gouv.fr) | contexte |
 | Population et son évolution | INSEE | contexte |
+| Âge de la population : seniors (65 ans et plus) pour 100 jeunes (moins de 20 ans), évolution annuelle, soldes naturel et migratoire | INSEE, recensement (API Melodi) | contexte |
 | Zone tendue (zonage TLV) | décret n° 2025-1267 (data.gouv.fr) | contexte |
 
 Chaque donnée porte sa source, son adresse web, son millésime et sa date de consultation. Un appel qui échoue est écrit « indisponible » avec la raison : le script ne comble pas le trou et continue. En dehors des usages indiqués, ces données n'entrent pas dans le calcul.
