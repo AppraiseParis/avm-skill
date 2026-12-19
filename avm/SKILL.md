@@ -86,7 +86,7 @@ enregistrez les réponses dans des fichiers et ajoutez `"dvf_fichiers": [...]` a
 `lon`, `code_commune` dans `bien`. La marche à suivre est dans `references/dvf.md`.
 
 Le script interroge aussi les données publiques du quartier (taxe foncière, DPE publié à
-l'adresse, argiles, bruit, antennes, ventes de la commune, population, zone tendue), chacune avec
+l'adresse, argiles, bruit, antennes, ventes de la commune, population et dynamique démographique (âge, naissances, arrivées), zone tendue), chacune avec
 sa source, dans la rubrique « Le quartier en données publiques ». Un service muet y est écrit
 « indisponible ». Si l'avis ne donne pas de DPE, celui publié à l'adresse est prérempli : signalez-le
 à l'agent, qui le confirme. `--hors-ligne` retire ces données et la carte.
