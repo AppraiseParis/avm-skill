@@ -1,5 +1,5 @@
 # Trame de l'avis de valeur — modèle par défaut.
-# Rubriques disponibles (id) : synthese, bien, atouts, marche_local (étude de marché, si marche.json), marche, ajustements, donnees_publiques, commentaire, mentions.
+# Rubriques disponibles (id) : synthese, bien, atouts, marche_local (étude de marché, si marche.json), marche, ajustements, donnees_publiques, note_secteur (si « note_secteur »: true dans l'avis), commentaire, mentions.
 # Pour reproduire la trame de votre agence, voir references/reproduire-un-modele.md.
 nom: Avis de valeur — modèle par défaut
 page: {marges_mm: 16}
@@ -13,6 +13,7 @@ sections:
   - id: marche
   - id: ajustements
   - id: donnees_publiques
+  - id: note_secteur
   - id: commentaire
   - id: mentions
 pied_de_page: "{marque.nom} — {marque.carte_professionnelle}"

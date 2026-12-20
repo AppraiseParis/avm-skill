@@ -27,6 +27,7 @@ from immo_commun import comparaison as C  # noqa: E402
 from immo_commun import dvf as D  # noqa: E402
 from immo_commun import marche as M  # noqa: E402
 from immo_commun import donnees as DP  # noqa: E402
+from immo_commun import secteur as SE  # noqa: E402
 from immo_commun import types_bien as TB  # noqa: E402
 from immo_commun.rapport import euros, nombre  # noqa: E402
 import app_avis as APP  # noqa: E402
@@ -264,6 +265,10 @@ def main(argv=None):
         secs["marche_local"] = M.rubrique(note, "avm")
     if pub:
         secs["donnees_publiques"] = DP.rubrique(pub, "Le quartier en données publiques")
+    if pub and av.get("note_secteur"):  # Note de secteur renta.immo : au choix de l'agent, hors calcul
+        _ns = SE.note(pub)
+        if _ns:
+            secs["note_secteur"] = SE.rubrique(_ns)
     client = av.get("client", {})
     rapport = {"titre": av.get("titre") or "Avis de valeur", "sous_titre": adr + (f" — pour {client['nom']}" if client.get("nom") else ""),
                "reference": av.get("reference"), "date": dv_fr,

@@ -10,6 +10,7 @@ Gabarits partagés : immo_commun/gabarits/expertisia/.
 """
 import datetime as dt
 
+from immo_commun import secteur as SE  # noqa: E402
 from immo_commun.app_format import (FIN, VIS, VIS_LIB, DROIT, SOMMAIRE, brut, date_longue, esc, fiabilite_niveau,
                                     fmt, fmtE, methode_retenue, nombre_en_lettres, numeroter, situations, ville_cp)
 
@@ -147,6 +148,12 @@ def construire(av, bien, res, valeur, bas, haut, date_valeur, pub, mention):
                                      "date_visite": date_longue(av["date_visite"]) if av.get("date_visite") else None,
                                      "outils": "Moteur de calcul de l'application Expertisia (comparables DVF, grille de curseurs) ; aucune valeur proposée par une IA",
                                      "date": dt.date.today().strftime("%d/%m/%Y")}
+
+    # Note de secteur renta.immo, si l'agent l'a demandée (avis : "note_secteur": true). Hors calcul.
+    if av.get("note_secteur") and pub:
+        _ns = SE.note(pub)
+        if _ns:
+            S["marche_local"] = {"kpi": None, "lignes": [], "ventes": None, "secteur_html": SE.html(_ns)}
 
     sources = ["DVF (DGFiP, Cerema)"]
     for k, lib in (("loyers_annonce", "DHUP"), ("dpe", "ADEME"), ("population", "INSEE")):
