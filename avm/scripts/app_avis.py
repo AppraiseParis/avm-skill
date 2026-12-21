@@ -12,7 +12,7 @@ import datetime as dt
 
 from immo_commun import secteur as SE  # noqa: E402
 from immo_commun.app_format import (FIN, VIS, VIS_LIB, DROIT, SOMMAIRE, brut, date_longue, esc, fiabilite_niveau,
-                                    fmt, fmtE, methode_retenue, nombre_en_lettres, numeroter, situations, ville_cp)
+                                    fmt, fmtE, methode_retenue, nombre_en_lettres, numeroter, ville_cp)
 
 # Textes de la norme charte_fr de l'appli (bareme/normes.yaml du skill Expertisia).
 REFERENTIEL = "Charte de l'expertise en évaluation immobilière (6ᵉ édition, novembre 2025)"
@@ -122,7 +122,8 @@ def construire(av, bien, res, valeur, bas, haut, date_valeur, pub, mention):
                        "valeur_terme": "valeur vénale", "valeur": fmtE(valeur), "en_lettres": nombre_en_lettres(valeur),
                        "prix_m2": f"{fmt(round(valeur / surf))} €/m²", "bas": fmtE(bas), "haut": fmtE(haut),
                        "vente_forcee": f"{fmtE(round(valeur * 0.8))} — {fmtE(round(valeur * 0.9))}", "viager": None,
-                       "situations": situations(valeur)}
+                       # pas de valeurs IFI, succession ni démembrement : l'avis s'adresse à un vendeur
+                       "situations": []}
 
     # Réserves que le dossier déclenche (_reservesConditionnelles de l'appli)
     cond = []
