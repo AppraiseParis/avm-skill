@@ -10,11 +10,29 @@ AVM prépare l'avis de valeur d'un appartement ou d'une maison à partir des ven
 
 Les agents immobiliers, les mandataires et les agences, pour estimer un bien avant le mandat. L'avis n'est pas une expertise, et il le dit.
 
+## Le rapport en images
+
+Avis de valeur d'un deux-pièces fictif à Paris 11e, calculé sur de vraies ventes DVF. Cliquez pour agrandir.
+
+<table>
+<tr>
+<td width="33%" valign="top"><a href="docs/captures/valeur.png"><img src="docs/captures/valeur.png" alt="Conclusion de l'avis : valeur estimée, prix au m² et fourchette"></a></td>
+<td width="33%" valign="top"><a href="docs/captures/carte-ventes.jpg"><img src="docs/captures/carte-ventes.jpg" alt="Carte Plan IGN des ventes retenues autour du bien"></a></td>
+<td width="33%" valign="top"><a href="docs/captures/fiabilite.png"><img src="docs/captures/fiabilite.png" alt="Score de fiabilité détaillé et identification du bien"></a></td>
+</tr>
+<tr>
+<td valign="top"><b>La valeur</b>, en chiffres et en lettres, avec le prix au m² et la fourchette de ± 8 %.</td>
+<td valign="top"><b>La carte des ventes retenues</b>, fournie à côté du PDF. En rouge, le bien.</td>
+<td valign="top"><b>Le score de fiabilité</b>, point par point, et la fiche du bien.</td>
+</tr>
+</table>
+
+
 ## Ce que fait le skill
 
 **Les biens.** Appartements et maisons. Studio, duplex, triplex, loft et souplex comptent comme appartements (loft et souplex sont marqués atypiques), pavillon et villa comme maisons. Tout autre type est refusé avec le message « type non couvert par cette version » ; il relève du skill Expertisia. L'avis porte sur la pleine propriété : ni démembrement, ni viager.
 
-**Le calcul.** C'est le moteur de l'application Expertisia 2.26.1, recopié en Python dans `avm/scripts/moteur_app/`, le même que celui du skill Expertisia. Avec les mêmes réponses, l'avis donne la même valeur que l'application, à l'euro. Il n'y a pas d'autre calcul dans le skill.
+**Le calcul.** C'est le moteur de l'application Expertisia 2.28.7, recopié en Python dans `avm/scripts/moteur_app/`, le même que celui du skill Expertisia. Avec les mêmes réponses, l'avis donne la même valeur que l'application, à l'euro. Il n'y a pas d'autre calcul dans le skill.
 
 **Les méthodes et leur pondération.** La comparaison directe est la méthode principale. Pour un appartement, la pondération suit l'occupation, comme dans l'application : libre, comparaison seule ; loué au marché, 60 % comparaison et 40 % capitalisation ; loué sous le marché (loyer sous 90 % du marché), 50/50 ; loué très sous le marché (sous 75 %), 40/60. Pour une maison libre, comparaison seule, le coût de remplacement servant de contrôle quand il y a moins de trois ventes. Un écart de plus de 20 % entre deux méthodes est signalé.
 
@@ -32,7 +50,7 @@ Les agents immobiliers, les mandataires et les agences, pour estimer un bien ava
 
 **La note de secteur renta.immo.** Facultative : avec `"note_secteur": true` dans l'avis, une rubrique reprend les critères de secteur de la notation de renta.immo (évolution de la population, âge, chômage, logements sociaux, logements vacants), calculés sur le recensement de l'INSEE. L'agent l'affiche ou non, et peut la donner à l'étude de marché (`--note-secteur sortie/donnees_publiques.json`). Elle n'entre pas dans le calcul.
 
-**Le rapport.** Un PDF au format de l'avis de valeur exporté par l'application Expertisia, et un fichier Excel, avec une carte des ventes retenues sur le Plan IGN.
+**Le rapport.** Un PDF au format de l'avis de valeur exporté par l'application Expertisia, et un fichier Excel. La carte des ventes retenues, sur le Plan IGN, est fournie à part, en image.
 
 **Le profil et la personnalisation.** Nom, coordonnées, numéros, assurance, logo, couleurs et signataire de l'agence, enregistrés une fois et repris à chaque avis. Un modèle d'avis de l'agence peut servir de trame (rubriques, intitulés, mentions).
 
@@ -113,7 +131,7 @@ Les trois s'installent d'un coup depuis [AppraiseParis/immo-skills](https://gith
 |---|---|---|---|
 | Pour qui | particuliers investisseurs | agents et mandataires | experts, notaires, fiscalistes |
 | Question posée | l'investissement locatif est-il rentable ? | à quel prix mettre le bien en vente ? | quelle est la valeur vénale, défendable ? |
-| Biens | appartement, maison (immeuble lot par lot) | appartement, maison | onze types : logement, immeuble, terrain, commerce, bureaux, hôtel, exploitation, exception, rural, viager |
+| Biens | appartement, maison, immeuble, commerce, bureaux | appartement, maison | onze types : logement, immeuble, terrain, commerce, bureaux, hôtel, exploitation, exception, rural, viager |
 | Calcul | rentabilité, crédit, fiscalité (4 régimes), revente, TRI, notation sur 100 | moteur de l'application Expertisia, réglages par questions fermées | moteur de l'application Expertisia, curseurs réglés par l'expert |
 | Méthodes de valeur | prix comparé aux ventes DVF du quartier | comparaison, capitalisation si loué | toutes celles de la Charte de l'expertise, pondérées |
 | Résultat | cash-flow, rendements, DSCR, scénarios, note | valeur, fourchette ± 8 %, prix de présentation, fiabilité | valeur vénale, fourchette, décotes justifiées, réserves |
@@ -121,7 +139,7 @@ Les trois s'installent d'un coup depuis [AppraiseParis/immo-skills](https://gith
 | Âge de la population | note : malus si plus de seniors que de jeunes | ligne de contexte | ligne de contexte |
 | Logements, emploi, revenus (INSEE) | note : chômage réel, malus si chômage ou vacance élevés | ligne de contexte | ligne de contexte |
 | Note de secteur renta.immo | dans la note sur 100 | rubrique facultative, au choix de l'agent | rubrique facultative, au choix de l'expert |
-| Lecture des pièces | annonce | annonce, DPE, titre, plans, notes de visite | titre, diagnostics, bail, PV d'AG, plans, comptes ; extraits surlignés en annexe |
+| Lecture des pièces | annonce, dossier d'investisseur | annonce, DPE, titre, plans, notes de visite | titre, diagnostics, bail, PV d'AG, plans, comptes ; extraits surlignés en annexe |
 | Rapport | PDF d'étude d'investissement + Excel | PDF d'avis de valeur + Excel | PDF de rapport d'expertise ou d'avis court + Excel |
 | Envoi par e-mail | oui, après accord | oui, au vendeur, après accord | oui, après accord |
 
