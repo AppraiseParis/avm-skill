@@ -60,7 +60,17 @@ Avis de valeur d'un deux-pièces fictif à Paris 11e, calculé sur de vraies ven
 
 ### 1. Installer le skill
 
-**En une ligne de commande** (macOS, Linux), dans `~/.claude/skills/` :
+**Comme plugin**, pour rester à jour sans réinstaller. À faire une seule fois :
+
+- **Claude (web, bureau, Cowork)** : ouvrez [la page des plugins](https://claude.ai/customize/plugins), Add, Add marketplace, saisissez `AppraiseParis/immo-skills`, puis ajoutez avm. Activez « Sync automatically » si l'option vous est proposée ; sinon, « Check for updates » récupère la dernière version.
+- **Claude Code** : les deux commandes ci-dessous, puis `/plugin`, onglet Marketplaces, immo-skills, et activez la mise à jour automatique (elle est coupée par défaut).
+
+```
+/plugin marketplace add AppraiseParis/immo-skills
+/plugin install avm@immo-skills
+```
+
+**En une ligne de commande** (macOS, Linux). Si Claude Code est présent, elle installe le plugin et active sa mise à jour automatique ; sinon, elle copie le skill dans `~/.claude/skills/` :
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/AppraiseParis/immo-skills/main/installer.sh | bash -s -- avm
@@ -72,16 +82,9 @@ Sans `-s -- avm`, la commande installe les trois skills (renta, avm, expertisia)
 $env:IMMO_SKILLS="avm"; irm https://raw.githubusercontent.com/AppraiseParis/immo-skills/main/installer.ps1 | iex
 ```
 
-Aucun compte GitHub n'est nécessaire. Relancer la même commande met le skill à jour sans toucher à vos fichiers propres (barème, modèle, marque, sources).
+Aucun compte GitHub n'est nécessaire. Un skill copié se met à jour en relançant la commande. Gardez une seule méthode par ordinateur, pour ne pas avoir le skill en double.
 
-**Claude Code, par la marketplace de plugins.** Dans une session :
-
-```
-/plugin marketplace add AppraiseParis/immo-skills
-/plugin install avm@immo-skills
-```
-
-**Claude (application web ou de bureau) et ChatGPT.** Téléchargez `avm.zip` dans la dernière [release](https://github.com/AppraiseParis/avm-skill/releases), ou produisez-le avec `bash outils/empaqueter.sh`, puis ajoutez-le dans Réglages, Capacités, Skills. ChatGPT lit le même format et importe le même `.zip`. ChatGPT n'a pas d'accès à internet pour les scripts : ajoutez-y le connecteur public de data.gouv.fr (`https://mcp.data.gouv.fr/mcp`) pour les ventes DVF (voir `avm/references/dvf.md`).
+**Par le zip, pour ChatGPT** (ou Claude sans plugin) : le zip ne se met pas à jour seul, il faut réimporter chaque version. Téléchargez `avm.zip` dans la dernière [release](https://github.com/AppraiseParis/avm-skill/releases), ou produisez-le avec `bash outils/empaqueter.sh`, puis ajoutez-le dans Réglages, Capacités, Skills. ChatGPT lit le même format et importe le même `.zip`. ChatGPT n'a pas d'accès à internet pour les scripts : ajoutez-y le connecteur public de data.gouv.fr (`https://mcp.data.gouv.fr/mcp`) pour les ventes DVF (voir `avm/references/dvf.md`).
 
 ### 2. Faire une première demande
 
@@ -113,7 +116,7 @@ Demandez l'envoi au vendeur. L'assistant prépare un brouillon (destinataire que
 
 ### 8. Modifier le profil ou le modèle
 
-Dites ce qui change : « change mon adresse », « voici mon nouveau logo », « mets le montant de la garantie ». Seul le champ concerné est modifié. Pour changer les rubriques, leur ordre ou les mentions, donnez un de vos avis de valeur à l'assistant : il en recopie la trame dans `avm/modeles/mon-modele.yaml`. Il n'y a pas de barème à modifier : les critères et leurs effets sont ceux de l'application.
+Dites ce qui change : « change mon adresse », « voici mon nouveau logo », « mets le montant de la garantie ». Seul le champ concerné est modifié. Pour changer les rubriques, leur ordre ou les mentions, donnez un de vos avis de valeur à l'assistant : il en recopie la trame dans `~/.config/immo-skills/mon-modele-avm.yaml`. Il n'y a pas de barème à modifier : les critères et leurs effets sont ceux de l'application.
 
 ## La famille de skills
 
@@ -188,7 +191,7 @@ Sans ces lignes, le thème par défaut s'applique tel quel.
 
 ### Les rubriques et leur ordre
 
-Le fichier de modèle (`modeles/modele-defaut.yaml`) règle ce que contient l'avis : quelles rubriques, dans quel ordre, avec quels intitulés, et les textes qui reviennent à chaque fois (réserves, mentions). Copiez-le sous le nom `modeles/mon-modele.yaml` pour le modifier. Si l'agence a déjà un modèle d'avis de valeur, donnez-en un exemplaire au skill : il en recopie les rubriques, les intitulés et les mentions dans ce fichier.
+Le fichier de modèle (`modeles/modele-defaut.yaml`) règle ce que contient l'avis : quelles rubriques, dans quel ordre, avec quels intitulés, et les textes qui reviennent à chaque fois (réserves, mentions). Copiez-le sous le nom `~/.config/immo-skills/mon-modele-avm.yaml` pour le modifier : hors du dossier du skill, il survit aux mises à jour. Si l'agence a déjà un modèle d'avis de valeur, donnez-en un exemplaire au skill : il en recopie les rubriques, les intitulés et les mentions dans ce fichier.
 
 ### Reprendre le style d'un de vos rapports
 
@@ -257,8 +260,8 @@ prix des terrains à bâtir, observatoires de l'immobilier d'entreprise, projets
 départements), les skills et types de biens concernés, une priorité, une fraîcheur maximale et une
 consigne de lecture. L'assistant les lit dans l'ordre et signale ce qu'il a trouvé ailleurs ; la
 commande en ligne les transmet au modèle de la même façon (`--insee` pour retenir les sources
-locales). Le fichier se modifie à la main ou en le demandant à l'assistant ; un `mes-sources.yaml`
-posé à côté est fusionné par-dessus (même nom : remplacée ; `retirer: true` : écartée).
+locales). Pour ajouter ou retirer une source, demandez-le à l'assistant ou écrivez
+`~/.config/immo-skills/mes-sources.yaml` : il est fusionné par-dessus et survit aux mises à jour (même nom : remplacée ; `retirer: true` : écartée).
 `python -m immo_commun.marche verifier` contrôle le tout.
 
 Sans clé d'API, la commande ne fait rien et affiche la consigne. Une note dont un chiffre n'a pas
