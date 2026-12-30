@@ -1,6 +1,6 @@
 # Ce qui sépare encore le skill de l'application
 
-L'avis de valeur calcule avec le moteur de l'application Expertisia 2.26.1, recopié dans `scripts/moteur_app/` (le même que le skill Expertisia) : même choix des comparables, même grille de curseurs, même fourchette (± 8 %, ± 15 % pour un bien atypique), même indice de fiabilité. Les tests `tests/test_moteur_app.py` comparent le moteur à l'application sur ses 100 cas de test, à l'euro.
+L'avis de valeur calcule avec le moteur de l'application Expertisia, recopié dans `scripts/moteur_app/` (version relevée dans `SOURCE.json`) (le même que le skill Expertisia) : même choix des comparables, même grille de curseurs, même fourchette (± 8 %, ± 15 % pour un bien atypique), même indice de fiabilité. Les tests `tests/test_moteur_app.py` comparent le moteur à l'application sur ses 100 cas de test, à l'euro.
 
 Ce qui suit distingue l'avis de l'application.
 
