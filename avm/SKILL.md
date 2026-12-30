@@ -110,7 +110,9 @@ Commencez par `marche/sources.yaml` : il liste les sources à lire d'abord, par 
 skill, type de bien et priorité, avec une consigne pour chacune. Gardez celles qui couvrent le
 département du bien et son type, lisez-les de la priorité 1 à 3, puis complétez par une recherche
 libre si besoin, en le disant dans la note. Si l'utilisateur vous demande d'ajouter, de retirer ou
-de reclasser une source, modifiez `sources.yaml` (ou `mes-sources.yaml`, fusionné par-dessus) puis
+de reclasser une source, écrivez-le dans
+`~/.config/immo-skills/mes-sources.yaml` (fusionné par-dessus), jamais dans le dossier du skill
+qu'une mise à jour remplace, puis
 lancez `python -m immo_commun.marche verifier` depuis `scripts/`.
 Chaque chiffre porte un renvoi `[n]` à une source nommée et datée, avec son URL. Pas de chiffre
 sans source, aucune estimation de la valeur ou du loyer du bien. Écrivez le résultat dans
@@ -134,7 +136,9 @@ selon le parcours de `references/profil.md` (oui : créer le profil ; non : thè
 question notée dans `~/.config/immo-skills/etat.yaml` et rappel d'une ligne à la livraison). La marque
 s'applique par-dessus la mise en page de l'avis exporté par l'application.
 Si l'agent fournit un de ses avis de valeur, suivez aussi `references/reproduire-un-modele.md`
-pour écrire `modeles/mon-modele.yaml` (rubriques, intitulés, mentions).
+pour écrire `~/.config/immo-skills/mon-modele-avm.yaml` (rubriques, intitulés, mentions).
+Si `~/.config/immo-skills/mon-modele-avm.yaml` existe (ou l'ancien `modeles/mon-modele.yaml`),
+passez-le à `--modele` à la place de `modeles/modele-defaut.yaml`.
 
 ### 8. Exporter, télécharger ou envoyer
 ```bash
@@ -142,6 +146,9 @@ cd scripts
 python -m immo_commun.rapport ../sortie/rapport.json --modele ../modeles/modele-defaut.yaml \
     --pdf ../sortie/avis-de-valeur.pdf --xlsx ../sortie/avis-de-valeur.xlsx
 ```
+
+Copiez ensuite le PDF et l'Excel dans le dossier de travail de l'utilisateur et donnez-lui ce
+chemin : le dossier du skill est remplacé à chaque mise à jour, `sortie/` compris.
 Le PDF reprend l'avis de valeur que l'application Expertisia exporte (forme « avis ») : page de garde, mission, référentiel et fiabilité, identification du bien, conclusion, hypothèses et réserves, attestation. Les gabarits sont dans `scripts/immo_commun/gabarits/expertisia/`. Le prix de présentation, les points forts et le commentaire de l'agent n'y figurent pas, comme dans l'application : `--generique` garde la mise en page du modèle, qui les contient.
 Le script dit quel moteur a produit le PDF ; « reportlab » signifie une mise en page simplifiée.
 Proposez le téléchargement. Pour l'envoi par e-mail au vendeur, suivez `references/envoi.md` :
